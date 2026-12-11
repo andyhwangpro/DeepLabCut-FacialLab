@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: dlc-faciallab
+    runtime: docker
+    dockerfilePath: ./facial_classifier_web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FACIAL_APP_OUTPUT_DIR
+        value: /tmp/facial_classifier_outputs
+      - key: FACIAL_APP_MAX_WORKERS
+        value: "2"
+      - key: FACIAL_APP_DISABLE_UMAP_JIT
+        value: "0"

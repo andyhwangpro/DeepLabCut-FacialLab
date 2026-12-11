@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Analysis outputs, logs, and temporary files
+outputs/
+examples/demo_dataset/
+*.log
+*.pid
+.faciallab/
+.pytest_cache/
+
+# Large experimental data & media (never commit raw lab data)
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.h5
+*.hdf5
+*.joblib
+*.npz
+*.zip
+*.tar.gz
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

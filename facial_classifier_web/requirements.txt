@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pandas
+numpy
+scipy
+scikit-learn
+matplotlib
+joblib
+openpyxl
+umap-learn>=0.5.7

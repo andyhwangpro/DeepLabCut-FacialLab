@@ -1,0 +1,2335 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DLC FacialLab · 一站式行为表型分析</title>
+  <style>
+    :root {
+      --ink: #152723;
+      --muted: #64756f;
+      --line: #d9e4df;
+      --bg: #f3f7f5;
+      --panel: #ffffff;
+      --blue: #2563eb;
+      --red: #d94e4e;
+      --blue-dark: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      padding: 26px 32px 22px;
+      background: linear-gradient(115deg, #173f73, #2563a6);
+      color: white;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 8px; font-size: 29px; letter-spacing: -.4px; }
+    .sub { color: #d4eee7; line-height: 1.55; font-size: 14px; max-width: 850px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(360px, 460px) 1fr;
+      gap: 18px;
+      padding: 18px;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 18px; margin: 0 0 12px; }
+    .result-fold {
+      border:1px solid var(--line); border-radius:10px; margin:12px 0;
+      background:#fff; overflow:hidden;
+    }
+    .result-fold > .result-fold-heading {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin:0; padding:11px 13px; background:#f7faff; cursor:pointer;
+    }
+    .result-fold-body { padding:0 13px 13px; }
+    .result-fold-body[hidden] { display:none; }
+    .result-toggle {
+      width:auto; margin:0; padding:4px 9px; border:1px solid #bfd2ef;
+      background:#eaf2ff; color:var(--blue-dark); font-size:12px; border-radius:999px;
+      flex:0 0 auto;
+    }
+    h3 { font-size: 15px; margin: 18px 0 8px; }
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 8px 9px;
+      font-size: 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+    select[multiple] { min-height: 190px; }
+    button {
+      background: var(--blue);
+      color: white;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    button.secondary {
+      background: #e8eef6;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      margin-top: 8px;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .file-selection-panel {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border: 1px solid #cddbef;
+      border-radius: 8px;
+      background: #f8fbff;
+    }
+    .file-selection-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .file-selection-count { color: var(--blue-dark); font-size: 12px; font-weight: 700; }
+    .file-selection-clear {
+      width: auto;
+      margin: 0;
+      padding: 4px 9px;
+      background: white;
+      color: var(--red);
+      border: 1px solid #efb7b7;
+      font-size: 12px;
+    }
+    .file-selection-clear:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+    .file-selection-list {
+      max-height: 150px;
+      overflow: auto;
+      margin-top: 6px;
+    }
+    .file-selection-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-top: 1px solid #e7eef8;
+      font-size: 12px;
+    }
+    .file-selection-item span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .file-selection-remove {
+      width: auto;
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 2px 7px;
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #efcaca;
+      font-size: 11px;
+    }
+    .file-selection-message { margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .models label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+      margin: 7px 0;
+    }
+    .models input { width: auto; }
+    .hero-workflow { border: 2px solid #a9c8f5; box-shadow: 0 8px 26px rgba(37,99,235,.10); }
+    .flowline { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 14px; color:var(--muted); font-size:12px; }
+    .flowline span { background:#eaf2ff; color:#1d4ed8; padding:5px 8px; border-radius:999px; font-weight:700; }
+    .advanced { margin-top:14px; border-top:1px solid var(--line); padding-top:8px; }
+    .advanced summary { cursor:pointer; font-weight:700; font-size:13px; color:var(--blue); }
+    .modulebar { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .modulebar button { width:auto; margin:0; padding:6px 10px; background:transparent; border:1px solid rgba(255,255,255,.35); border-radius:999px; font-size:12px; color:#dbeafe; }
+    .modulebar button.active { background:white; color:#1d4ed8; border-color:white; font-weight:700; }
+    .module-page[hidden] { display:none; }
+    .module-page.single { display:block; max-width:980px; margin:0 auto; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .metric-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdff;
+    }
+    .metric-card .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .ok, .warn, .error {
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .ok { border-left: 4px solid var(--blue-dark); background: #eff6ff; }
+    .warn { border-left: 4px solid #f59e0b; background: #fffbeb; }
+    .error { border-left: 4px solid var(--red); background: #fef2f2; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 13px;
+      margin: 8px 0 14px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; }
+    img { max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: white; }
+    code { background: #eef2f7; padding: 1px 4px; border-radius: 4px; }
+    .model-block { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+    .download {
+      display: inline-block;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--blue-dark);
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e8eef6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 4px;
+      border: 1px solid var(--line);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60a5fa, var(--blue-dark));
+      transition: width 0.35s ease;
+    }
+    .progress-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DLC FacialLab</h1>
+    <div class="sub">
+      上传 DLC 坐标与 BORIS 标签，一次完成数据清洗、面部参数提取、基线校正、交叉验证分类和 UMAP 状态图，并下载完整可复现结果。
+    </div>
+    <div class="modulebar">
+      <button type="button" class="active" data-module-target="strokingModule">持续刺激：Stroking / Music</button>
+      <button type="button" data-module-target="crossStimulusModule">Music vs Stroking CTRL</button>
+      <button type="button" data-module-target="sucroseModule">Sucrose 模块</button>
+    </div>
+  </header>
+
+  <main id="strokingModule" class="module-page">
+    <div>
+      <section class="hero-workflow">
+        <h2>一键运行完整工作流</h2>
+        <div class="flowline"><span>01 上传</span>→<span>02 预处理</span>→<span>03 Classifier</span>→<span>04 UMAP</span>→<span>05 下载</span></div>
+        <form id="pipelineForm">
+          <label>持续刺激分析模式</label>
+          <select id="pipelineAnalysisMode">
+            <option value="stroking" selected>Stroking–Immobility</option>
+            <option value="music">Music（单点 onset，可选择分析时段）</option>
+          </select>
+          <div id="pipelineModeHint" class="hint">Stroking 模式使用 BORIS 中已有的 baseline 与 pleasure/immobility 区间。</div>
+
+          <div id="pipelineMusicBaselineWrap" hidden>
+            <label>Music onset 前 baseline 时长（秒）</label>
+            <input id="pipelineBaselineSeconds" type="number" min="1" step="1" value="30" />
+            <div class="hint">直接输入需要的 baseline 时长，例如 60、300 或 500 秒；不足时会截取该视频 onset 前实际可用的全部时长。</div>
+
+            <label>Music onset 后分析时段</label>
+            <select id="pipelineMusicResponsePreset">
+              <option value="60">0–60 秒</option>
+              <option value="300">0–300 秒</option>
+              <option value="full" selected>完整 music 时段（到视频结束）</option>
+              <option value="custom">自定义时长</option>
+            </select>
+            <div id="pipelineMusicResponseCustomWrap" hidden>
+              <label>自定义 music 时长（秒）</label>
+              <input id="pipelineMusicResponseSeconds" type="number" min="1" step="1" value="120" />
+            </div>
+            <div class="hint">该时间范围会同时用于 CTRL 训练、实验组测试、统计、probability 和连续 UMAP。若要严格比较等长时段，可把 baseline 设置成相同秒数。BORIS 只需 Behavior=music 和 Start (s)，Stop (s) 可为空。</div>
+          </div>
+
+          <label>BORIS 标签文件</label>
+          <input id="pipelineBorisFile" type="file" accept=".csv,.xlsx,.xls" required />
+          <div class="hint">需包含 Behavior、Start (s)、Stop (s)、Subject，以及 Observation id 或 Media file name。</div>
+
+          <label>DLC 坐标 CSV（可多选）</label>
+          <input id="pipelineDlcFiles" type="file" accept=".csv" multiple required />
+          <div class="hint">文件名需能与 BORIS 中的视频名称对应；可一次上传同一批次的全部 CSV。</div>
+
+          <div class="model-block" style="margin-top:14px;">
+            <h3>CTRL 留出测试模式（可选）</h3>
+            <label>数据拆分方式</label>
+            <select id="pipelineInitialTestMode">
+              <option value="none" selected>仅训练这批 CTRL；暂不添加测试集</option>
+              <option value="ctrl_holdout">一批 CTRL 训练 + 一批 CTRL 留出测试</option>
+            </select>
+            <div id="pipelineInitialTestWrap" hidden>
+              <div class="warn" style="margin-top:8px;">
+                留出 CTRL 不参与模型选择、特征选择、LOMO 或 permutation。拆分规则跟随下方统计单位：
+                选择“视频”时允许同一只鼠的不同 trial 分别进入训练和测试，但同一个视频不能重复；
+                选择“小鼠”时训练和测试不能出现同一只鼠。
+              </div>
+              <label>CTRL 留出测试集名称</label>
+              <input id="pipelineInitialTestGroupName" type="text" value="CTRL holdout" />
+              <label>CTRL 留出测试的 BORIS 标签文件</label>
+              <input id="pipelineTestBorisFile" type="file" accept=".csv,.xlsx,.xls" />
+              <label>CTRL 留出测试的 DLC 坐标 CSV（可多选）</label>
+              <input id="pipelineTestDlcFiles" type="file" accept=".csv" multiple />
+            </div>
+          </div>
+          <div class="hint">实验组仍建议在CTRL训练完成后，于结果页选择并锁定一个模型，再上传测试数据。</div>
+
+          <div class="grid">
+            <div>
+              <label>特征处理</label>
+              <select id="pipelineFeatureMode">
+                <option value="baseline_corrected" selected>基线校正（推荐）</option>
+                <option value="zscore">视频内 baseline Z-score</option>
+                <option value="raw">原始标准化参数</option>
+              </select>
+            </div>
+            <div>
+              <label>时间窗（秒）</label>
+              <input id="pipelineBinSeconds" type="number" min="0.1" step="0.1" value="2" />
+            </div>
+            <div>
+              <label>DLC pcutoff</label>
+              <input id="pipelinePcutoff" type="number" min="0" max="1" step="0.01" value="0.60" />
+              <div class="hint">某个部位的 likelihood 低于阈值时，仅屏蔽该部位在该帧的 x/y；不删除整帧，也不插值回填。只有依赖该部位的参数会在该帧记为缺失。</div>
+            </div>
+            <div>
+              <label>AUC 统计独立单位</label>
+              <select id="pipelineStatisticsUnit">
+                <option value="video" selected>每个视频为一个点（默认）</option>
+                <option value="mouse">每只小鼠为一个独立单位</option>
+              </select>
+              <div class="hint">该选项决定 CTRL 与实验组比较时的统计 n 和置换 p 值。</div>
+            </div>
+          </div>
+
+          <label>Classifier 训练窗口平衡</label>
+          <div class="models">
+            <label><input id="pipelineBalanceTraining" type="checkbox" checked /> 每个视频按 baseline : response = 1 : 1 训练</label>
+          </div>
+          <div class="hint">勾选后保留较短状态的全部窗口，并从较长状态的完整时间范围内等间隔抽取相同数量。仅影响 classifier、LOMO 和 permutation；完整 UMAP、参数表及 probability 时间曲线仍使用全部窗口。</div>
+
+          <label>分类模型</label>
+          <div class="models">
+            <label><input type="checkbox" name="pipelineModels" value="Logistic Regression" checked /> Logistic Regression</label>
+            <label><input type="checkbox" name="pipelineModels" value="Elastic Net" checked /> Elastic Net</label>
+            <label><input type="checkbox" name="pipelineModels" value="Random Forest" checked /> Random Forest</label>
+            <label><input type="checkbox" name="pipelineModels" value="SVM" checked /> SVM</label>
+          </div>
+
+          <details class="advanced">
+            <summary>高级参数</summary>
+            <div class="grid">
+              <div><label>置换检验次数</label><input id="pipelinePermutations" type="number" min="0" max="10000" value="100" /><div class="hint">若小鼠数允许，程序会自动枚举全部鼠级整段 baseline↔response 交换（8只鼠为256种）；更多小鼠时按此处次数抽样。</div></div>
+              <div><label>UMAP 邻居数</label><input id="pipelineNeighbors" type="number" min="2" value="15" /></div>
+            </div>
+            <label>UMAP min_dist</label>
+            <input id="pipelineMinDist" type="number" min="0" max="1" step="0.01" value="0.1" />
+            <label>3D UMAP 展示方式</label>
+            <select id="pipelineUmapView">
+              <option value="both" selected>单鼠 + 全部合并（同一张 2×2 图，推荐）</option>
+              <option value="per_mouse">仅每只小鼠分别显示</option>
+              <option value="combined">仅全部小鼠合并显示</option>
+            </select>
+          </details>
+          <button type="submit" id="pipelineBtn">开始完整分析</button>
+        </form>
+        <div id="pipelineStatus" class="hint"></div>
+      </section>
+
+      <section>
+        <h2>独立工具：仅预处理</h2>
+        <form id="preprocessForm">
+          <label>BORIS label file</label>
+          <input id="borisFile" type="file" accept=".csv,.xlsx,.xls" />
+
+          <label>DLC coordinate CSV files</label>
+          <input id="dlcFiles" type="file" accept=".csv" multiple />
+          <div class="hint">Upload all DLC analyze_videos CSV files belonging to this project.</div>
+
+          <label>Output feature table</label>
+          <select id="featureMode">
+            <option value="baseline_corrected" selected>baseline-corrected parameters</option>
+            <option value="raw">raw parameters</option>
+          </select>
+
+          <label>DLC pcutoff</label>
+          <input id="preprocessPcutoff" type="number" min="0" max="1" step="0.01" value="0.60" />
+          <div class="hint">Low-confidence masking is bodypart-specific: the affected bodypart is excluded only for that frame; the whole frame remains available.</div>
+
+          <label>Window/bin length</label>
+          <select id="binPreset">
+            <option value="2" selected>2 seconds for short stroking videos</option>
+            <option value="5">5 seconds</option>
+            <option value="10">10 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds / 1 minute for long videos</option>
+            <option value="custom">Custom</option>
+          </select>
+          <input id="binSeconds" type="number" min="0.1" step="0.1" value="2" style="margin-top:6px; display:none;" />
+          <div class="hint">Short stroking clips usually use 2-5 s windows; long music videos can use 60 s windows.</div>
+
+          <button type="submit" id="preprocessBtn">Run preprocessing</button>
+        </form>
+        <div id="preprocessStatus" class="hint"></div>
+      </section>
+
+      <section>
+        <h2>独立工具：仅分类</h2>
+        <form id="classifierForm">
+          <label>Parameter CSV</label>
+          <input id="parameterCsv" type="file" accept=".csv" />
+          <button class="secondary" id="inspectBtn" type="button">Inspect CSV columns</button>
+
+          <label>Label column</label>
+          <select id="labelCol"></select>
+
+          <label>Positive class</label>
+          <select id="positiveClass"></select>
+
+          <label>Grouped CV column</label>
+          <select id="groupCol"></select>
+          <div class="hint">Use mouse_id for leave-one-mouse-out CV, or video_id for leave-one-video-out CV.</div>
+
+          <label>Feature columns</label>
+          <select id="featureCols" multiple></select>
+          <div class="hint">Metadata, time, x/y, and likelihood columns are excluded by default.</div>
+
+          <label>Models</label>
+          <div class="models">
+            <label><input type="checkbox" name="models" value="Logistic Regression" checked /> Logistic Regression</label>
+            <label><input type="checkbox" name="models" value="Random Forest" checked /> Random Forest</label>
+            <label><input type="checkbox" name="models" value="SVM" /> SVM</label>
+            <label><input type="checkbox" name="models" value="Elastic Net" /> Elastic Net</label>
+          </div>
+
+          <label>Permutation repeats</label>
+          <input id="nPermutations" type="text" value="100" />
+
+          <button type="submit" id="classifierBtn">Run classifier analysis</button>
+        </form>
+        <div id="classifierStatus" class="hint"></div>
+      </section>
+
+      <section>
+        <h2>独立工具：应用已有模型</h2>
+        <form id="applyModelForm">
+          <label>Parameter CSV to predict</label>
+          <input id="applyParameterCsv" type="file" accept=".csv" />
+          <div class="hint">Upload the experimental-group parameter table here.</div>
+
+          <label>Reference CTRL parameter CSV (optional)</label>
+          <input id="applyReferenceCsv" type="file" accept=".csv" />
+          <div class="hint">Upload the CTRL parameter table here if the prediction CSV does not already contain CTRL rows.</div>
+
+          <label>Reference CTRL cross-validated prediction CSV (optional)</label>
+          <input id="applyReferencePredictionCsv" type="file" accept=".csv" />
+          <div class="hint">For strict anti-leakage comparison, upload the CTRL out-of-fold prediction file from classifier training. If this is supplied, CTRL probabilities come from CV, not from the final model.</div>
+
+          <label>Reference prediction model name (optional)</label>
+          <input id="applyReferencePredictionModel" type="text" value="" />
+          <div class="hint">Use this only if the cross-validated prediction CSV contains multiple models. Example: Logistic Regression, Random Forest, SVM.</div>
+
+          <label>Trained model</label>
+          <input id="trainedModelFile" type="file" accept=".joblib,.pkl" />
+          <div class="hint">Upload one saved pipeline, for example final_model_Logistic_Regression.joblib.</div>
+
+          <label>Model feature list</label>
+          <input id="featureListFile" type="file" accept=".csv" />
+          <div class="hint">Upload model_feature_list_used.csv from the training output so prediction uses the same feature order.</div>
+
+          <label>Metadata columns</label>
+          <input id="applyVideoCol" type="text" value="video_id" />
+          <input id="applyMouseCol" type="text" value="mouse_id" style="margin-top:6px;" />
+          <input id="applyGroupCol" type="text" value="group" style="margin-top:6px;" />
+          <input id="applyDefaultGroup" type="text" value="Experimental" style="margin-top:6px;" />
+          <div class="hint">If the group column is absent, all rows will use the default group name.</div>
+
+          <label>Stage/time columns</label>
+          <input id="applyStageCol" type="text" value="behavior" />
+          <input id="applyBaselineValue" type="text" value="baseline" style="margin-top:6px;" />
+          <input id="applyResponseValue" type="text" value="pleasure" style="margin-top:6px;" />
+          <input id="applyTimeCol" type="text" value="bin_start_s" style="margin-top:6px;" />
+          <input id="applyEndTimeCol" type="text" value="bin_stop_s" style="margin-top:6px;" />
+
+          <label>Group comparison</label>
+          <input id="referenceGroup" type="text" value="CTRL" />
+          <input id="experimentalGroup" type="text" value="Experimental" style="margin-top:6px;" />
+
+          <label>Positive-like threshold</label>
+          <input id="probabilityThreshold" type="number" min="0.01" max="0.99" step="0.01" value="0.5" />
+
+          <label>Group permutation repeats</label>
+          <input id="nGroupPermutations" type="text" value="1000" />
+
+          <button type="submit" id="applyModelBtn">Predict experimental probability</button>
+        </form>
+        <div id="applyModelStatus" class="hint"></div>
+      </section>
+    </div>
+
+    <section>
+      <h2>分析结果</h2>
+      <div id="results">
+        <div class="hint">提交完整工作流后，这里会实时显示进度、模型比较、UMAP 图和结果下载入口。</div>
+      </div>
+    </section>
+  </main>
+
+  <main id="crossStimulusModule" class="module-page single" hidden>
+    <section>
+      <h2>Music vs Stroking CTRL：共同与特异 facial change</h2>
+      <p>比较两种持续刺激各自相对 baseline 的面部变化，并检验 Music 模式能否跨刺激识别 Stroking pleasure，反向同样检验。</p>
+      <div class="warn">
+        用户选择的Music onset后时段在这里称为 <b>music response</b>，不会预先假定整段都是 pleasure。
+        只有当变化方向、表征相似性和跨刺激解码共同支持时，才可解释为共享的 pleasure-like facial pattern。
+      </div>
+      <details class="advanced">
+        <summary>方法依据与为什么这样比较</summary>
+        <div class="hint" style="margin-top:8px;">
+          Dolensek 等证明小鼠面部多参数模式可由机器学习区分情绪状态，并包含强度、效价和持续性信息；
+          本模块进一步采用跨刺激解码检验情境不变模式、用表征相似性比较完整变化向量，并通过小鼠/视频层级置换避免把时间窗当成独立重复。
+          <a href="https://pubmed.ncbi.nlm.nih.gov/32241948/" target="_blank">Mouse facial expressions, Science 2020</a> ·
+          <a href="https://doi.org/10.3389/neuro.06.004.2008" target="_blank">Representational similarity analysis</a> ·
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9894561/" target="_blank">Cross-classification validity</a> ·
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2817684/" target="_blank">Neuroscience pseudoreplication</a>
+        </div>
+      </details>
+      <form id="crossStimulusForm">
+        <div class="model-block">
+          <h3>Music CTRL 原始输入</h3>
+          <label>Music BORIS 标签文件</label>
+          <input id="crossMusicBoris" type="file" accept=".csv,.xlsx,.xls" required />
+          <div class="hint">每个视频至少包含一个 <code>Behavior=music</code> 的 onset 点，以及可匹配视频名称的 Observation id 或 Media file name。</div>
+
+          <label>Music DLC 坐标 CSV（可多选）</label>
+          <input id="crossMusicDlc" type="file" accept=".csv" multiple required />
+
+          <div class="grid">
+            <div>
+              <label>Music onset 前 baseline（秒）</label>
+              <input id="crossMusicBaselineSeconds" type="number" min="1" step="1" value="500" />
+            </div>
+            <div>
+              <label>Music onset 后分析时段</label>
+              <select id="crossMusicResponsePreset">
+                <option value="60">0–60 秒</option>
+                <option value="300">0–300 秒</option>
+                <option value="full" selected>完整时段（到视频结束）</option>
+                <option value="custom">自定义时长</option>
+              </select>
+              <div id="crossMusicResponseCustomWrap" hidden>
+                <input id="crossMusicResponseSeconds" type="number" min="1" step="1" value="120" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="model-block">
+          <h3>Stroking CTRL 原始输入</h3>
+          <label>Stroking BORIS 标签文件</label>
+          <input id="crossStrokingBoris" type="file" accept=".csv,.xlsx,.xls" required />
+          <div class="hint">Behavior 中应包含 baseline 与 pleasure；pleasure 会作为 Stroking 响应标签。</div>
+
+          <label>Stroking DLC 坐标 CSV（可多选）</label>
+          <input id="crossStrokingDlc" type="file" accept=".csv" multiple required />
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>特征处理</label>
+            <input value="Baseline correction（固定）" disabled />
+            <div class="hint">两种刺激分别按各自视频baseline矫正后，再取共同面部指标比较。</div>
+          </div>
+          <div>
+            <label>时间窗（秒）</label>
+            <input id="crossBinSeconds" type="number" min="0.1" step="0.1" value="2" />
+          </div>
+          <div>
+            <label>DLC pcutoff</label>
+            <input id="crossPcutoff" type="number" min="0" max="1" step="0.01" value="0.60" />
+          </div>
+          <div>
+            <label>统计独立单位</label>
+            <select id="crossInferenceUnit">
+              <option value="mouse" selected>每只小鼠一个独立 n（推荐）</option>
+              <option value="video">每个视频一个点（探索性）</option>
+            </select>
+          </div>
+          <div>
+            <label>置换次数</label>
+            <input id="crossPermutations" type="number" min="100" max="10000" value="500" />
+          </div>
+        </div>
+
+        <button id="crossStimulusButton" type="submit">开始跨刺激比较</button>
+      </form>
+      <div id="crossStimulusStatus" class="hint"></div>
+    </section>
+    <section>
+      <h2>比较结果</h2>
+      <div id="crossStimulusResults" class="hint">上传Music与Stroking两套BORIS和DLC原始数据后运行。</div>
+    </section>
+  </main>
+
+  <main id="sucroseModule" class="module-page single" hidden>
+    <section class="hero-workflow">
+      <h2>Sucrose 模块</h2>
+      <div class="flowline"><span>刺激 onset 对齐</span><span>连续时间轨迹</span><span>CTRL water baseline</span><span>LOMO + permutation</span></div>
+      <p>这里保留原有 sucrose/quinine 分析逻辑：以刺激 onset 为零点，连续跟踪固定响应时间窗，不使用 immobility 的分段进度汇总方式。</p>
+      <div class="warn"><b>当前状态：</b>Sucrose 分析引擎和原结果均已保留，但它需要预处理目录、事件表、原始视频和 water-baseline 标签，尚未封装成可分享网页的批量上传接口。此页现在可以正常切换，运行入口将在单独完成大文件上传与任务队列后接入，避免把一个不能可靠运行的假按钮交给你。</div>
+      <div class="grid">
+        <div class="metric-card"><div>时间逻辑</div><div class="value" style="font-size:17px">onset 后连续 0–10 s</div></div>
+        <div class="metric-card"><div>主要比较</div><div class="value" style="font-size:17px">sucrose vs quinine</div></div>
+        <div class="metric-card"><div>验证</div><div class="value" style="font-size:17px">Leave-One-Mouse-Out</div></div>
+        <div class="metric-card"><div>降维</div><div class="value" style="font-size:17px">PCA / UMAP</div></div>
+      </div>
+    </section>
+  </main>
+
+<script>
+const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+
+function apiUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+async function apiFetch(path, options = {}) {
+  try {
+    return await fetch(apiUrl(path), options);
+  } catch (error) {
+    throw new Error(
+      "无法连接分析服务器，文件格式尚未开始检查。便携版请回到解压后的根目录，双击 START_DLC_FacialLab.cmd，" +
+      "等待命令窗口显示服务器已就绪并自动打开 http://127.0.0.1:8000；请勿直接打开 static/index.html。"
+    );
+  }
+}
+
+const additiveFileSelections = new Map();
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function selectedFileKey(file) {
+  return String(file.name || "").trim().toLowerCase();
+}
+
+function renderAdditiveFileSelection(inputId) {
+  const state = additiveFileSelections.get(inputId);
+  if (!state) return;
+  const panel = document.getElementById(`${inputId}SelectionPanel`);
+  if (!panel) return;
+  const files = [...state.files.values()];
+  const totalBytes = files.reduce((sum, file) => sum + Number(file.size || 0), 0);
+  const sizeText = totalBytes >= 1024 * 1024
+    ? `${(totalBytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${(totalBytes / 1024).toFixed(1)} KB`;
+  panel.innerHTML = `
+    <div class="file-selection-toolbar">
+      <span class="file-selection-count">已添加 ${files.length} 个文件${files.length ? ` · ${sizeText}` : ""}</span>
+      <button type="button" class="file-selection-clear" ${files.length ? "" : "disabled"}>清空选择</button>
+    </div>
+    <div class="file-selection-list">
+      ${files.map(file => `
+        <div class="file-selection-item">
+          <span title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+          <button type="button" class="file-selection-remove" data-file-key="${encodeURIComponent(selectedFileKey(file))}">移除</button>
+        </div>
+      `).join("")}
+    </div>
+    <div class="file-selection-message">${state.message || "可再次点击上方文件框继续添加；新选择不会覆盖已有文件。"}</div>
+  `;
+  const clearButton = panel.querySelector(".file-selection-clear");
+  clearButton.addEventListener("click", () => {
+    state.files.clear();
+    state.message = "已清空；可以重新添加文件。";
+    renderAdditiveFileSelection(inputId);
+  });
+  panel.querySelectorAll(".file-selection-remove").forEach(button => {
+    button.addEventListener("click", () => {
+      state.files.delete(decodeURIComponent(button.dataset.fileKey));
+      state.message = "已移除所选文件；其余文件仍保留。";
+      renderAdditiveFileSelection(inputId);
+    });
+  });
+}
+
+function setupAdditiveFileInput(inputId) {
+  const input = document.getElementById(inputId);
+  if (!input || input.dataset.additiveReady === "1") return;
+  input.dataset.additiveReady = "1";
+  input.removeAttribute("required");
+  let state = additiveFileSelections.get(inputId);
+  if (!state) {
+    state = {files: new Map(), message: ""};
+    additiveFileSelections.set(inputId, state);
+  }
+  let panel = document.getElementById(`${inputId}SelectionPanel`);
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = `${inputId}SelectionPanel`;
+    panel.className = "file-selection-panel";
+    input.insertAdjacentElement("afterend", panel);
+  }
+  input.addEventListener("change", () => {
+    let added = 0;
+    let duplicates = 0;
+    [...input.files].forEach(file => {
+      const key = selectedFileKey(file);
+      if (!key || state.files.has(key)) {
+        duplicates += 1;
+        return;
+      }
+      state.files.set(key, file);
+      added += 1;
+    });
+    state.message = duplicates
+      ? `本次追加 ${added} 个；忽略 ${duplicates} 个同名文件，已有选择未被覆盖。`
+      : `本次追加 ${added} 个文件；已有选择未被覆盖。`;
+    input.value = "";
+    renderAdditiveFileSelection(inputId);
+  });
+  renderAdditiveFileSelection(inputId);
+}
+
+function getAdditiveFiles(inputId) {
+  const state = additiveFileSelections.get(inputId);
+  if (state) return [...state.files.values()];
+  const input = document.getElementById(inputId);
+  return input ? [...input.files] : [];
+}
+
+function clearAdditiveFiles(inputId) {
+  const state = additiveFileSelections.get(inputId);
+  if (!state) return;
+  state.files.clear();
+  state.message = "已完成上传，文件选择已清空。";
+  renderAdditiveFileSelection(inputId);
+}
+
+[
+  "pipelineDlcFiles",
+  "pipelineTestDlcFiles",
+  "dlcFiles",
+  "crossMusicDlc",
+  "crossStrokingDlc",
+].forEach(setupAdditiveFileInput);
+
+document.querySelectorAll("[data-module-target]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".module-page").forEach(page => { page.hidden = true; });
+    document.querySelectorAll("[data-module-target]").forEach(tab => tab.classList.remove("active"));
+    document.getElementById(button.dataset.moduleTarget).hidden = false;
+    button.classList.add("active");
+  });
+});
+
+function isLeakageColumn(c) {
+  const lower = c.toLowerCase();
+  const exact = new Set(["row_id","mouse_id","video_id","trial_id","group","stage","period","behavior","label","y_label","y_binary","cv_group_mouse","time_bin_start_s","time_bin_end_s","bin_start_s","bin_stop_s","time_s","frame","frame_index"]);
+  if (exact.has(lower)) return true;
+  if (/(^|_)(x|y)$/.test(lower)) return true;
+  if (/likelihood$/.test(lower)) return true;
+  if (/timestamp|time_bin|start_s|end_s|stop_s|coordinate/.test(lower)) return true;
+  return false;
+}
+
+function fillSelect(sel, cols, includeBlank=false) {
+  sel.innerHTML = "";
+  if (includeBlank) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "(none)";
+    sel.appendChild(opt);
+  }
+  cols.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+function guessColumn(cols, candidates) {
+  const lowerMap = new Map(cols.map(c => [c.toLowerCase(), c]));
+  for (const x of candidates) {
+    if (lowerMap.has(x)) return lowerMap.get(x);
+  }
+  return cols[0] || "";
+}
+
+function populateColumnControls(cols) {
+  fillSelect(document.getElementById("labelCol"), cols);
+  fillSelect(document.getElementById("groupCol"), cols, true);
+  fillSelect(document.getElementById("featureCols"), cols);
+  const labelGuess = guessColumn(cols, ["label","behavior","period","stage","y_binary","y_label","group"]);
+  document.getElementById("labelCol").value = labelGuess;
+  const groupGuess = guessColumn(cols, ["mouse_id","cv_group_mouse","video_id"]);
+  document.getElementById("groupCol").value = groupGuess;
+  [...document.getElementById("featureCols").options].forEach(opt => {
+    opt.selected = !isLeakageColumn(opt.value);
+  });
+}
+
+async function inspectCsv() {
+  const file = document.getElementById("parameterCsv").files[0];
+  if (!file) {
+    renderError("Please choose a parameter CSV first.");
+    return;
+  }
+  const fd = new FormData();
+  fd.append("parameter_csv", file);
+  fd.append("label_col", document.getElementById("labelCol").value || "");
+  const resp = await apiFetch("/api/inspect-parameter-csv", { method: "POST", body: fd });
+  const data = await readJsonOrText(resp);
+  if (!resp.ok) {
+    renderError(JSON.stringify(data, null, 2));
+    return;
+  }
+  populateColumnControls(data.columns || []);
+  await refreshClasses();
+}
+
+async function refreshClasses() {
+  const file = document.getElementById("parameterCsv").files[0];
+  if (!file) return;
+  const fd = new FormData();
+  fd.append("parameter_csv", file);
+  fd.append("label_col", document.getElementById("labelCol").value || "");
+  const resp = await apiFetch("/api/inspect-parameter-csv", { method: "POST", body: fd });
+  const data = await readJsonOrText(resp);
+  fillSelect(document.getElementById("positiveClass"), data.classes || []);
+  const preferred = ["pleasure", "stroking", "music", "CKO", "1"];
+  if (data.classes && data.classes.length) {
+    const chosen = preferred.find(x => data.classes.includes(x)) || data.classes[data.classes.length - 1];
+    document.getElementById("positiveClass").value = chosen;
+  }
+}
+
+document.getElementById("inspectBtn").addEventListener("click", inspectCsv);
+document.getElementById("parameterCsv").addEventListener("change", inspectCsv);
+document.getElementById("labelCol").addEventListener("change", refreshClasses);
+
+function fmt(x) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "NA";
+  if (typeof x === "number") return x.toFixed(3);
+  return x;
+}
+
+function tableFromRows(rows, columns) {
+  let html = "<table><thead><tr>" + columns.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+  rows.forEach(r => {
+    html += "<tr>" + columns.map(c => `<td>${fmt(r[c])}</td>`).join("") + "</tr>";
+  });
+  html += "</tbody></table>";
+  return html;
+}
+
+function enableResultFolding(root) {
+  const wireFold = (container, heading, body, index) => {
+    if (!heading || heading.dataset.resultFoldReady === "1") return;
+    const title = heading.textContent.trim();
+    heading.classList.add("result-fold-heading");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "result-toggle";
+    const key = `faciallab-result-${title}-${index}`;
+    let collapsed = localStorage.getItem(key) !== "open";
+    const sync = () => {
+      body.hidden = collapsed;
+      button.textContent = collapsed ? "展开结果" : "收起结果";
+      button.setAttribute("aria-expanded", String(!collapsed));
+    };
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      collapsed = !collapsed;
+      localStorage.setItem(key, collapsed ? "collapsed" : "open");
+      sync();
+    });
+    heading.addEventListener("click", () => button.click());
+    heading.appendChild(button);
+    heading.dataset.resultFoldReady = "1";
+    container.classList.add("result-fold");
+    sync();
+  };
+
+  const topHeadings = [...root.children].filter(node => node.tagName === "H3");
+  topHeadings.forEach((heading, index) => {
+    const group = document.createElement("div");
+    const body = document.createElement("div");
+    body.className = "result-fold-body";
+    root.insertBefore(group, heading);
+    group.appendChild(heading);
+    while (group.nextSibling) {
+      const node = group.nextSibling;
+      if (node.nodeType === 1 && (node.tagName === "H3" || node.classList.contains("model-block"))) break;
+      body.appendChild(node);
+    }
+    group.appendChild(body);
+    wireFold(group, heading, body, index);
+  });
+
+  [...root.querySelectorAll(":scope > .model-block")].forEach((block, index) => {
+    if (
+      block.querySelector("#pipelineLockedTestForm")
+      || block.querySelector("#pipelineTestComparisonForm")
+    ) return;
+    const heading = block.querySelector(":scope > h3");
+    if (!heading) return;
+    const body = document.createElement("div");
+    body.className = "result-fold-body";
+    while (heading.nextSibling) body.appendChild(heading.nextSibling);
+    block.appendChild(body);
+    wireFold(block, heading, body, topHeadings.length + index);
+  });
+}
+
+function renderError(message) {
+  document.getElementById("results").innerHTML = `<div class="error">${message}</div>`;
+}
+
+async function wireHistoricalLockedModelForm(currentTaskId) {
+  const select = document.getElementById("pipelineHistoricalLockedModel");
+  const button = document.getElementById("pipelineHistoricalLockedModelButton");
+  const details = document.getElementById("pipelineHistoricalLockedModelDetails");
+  const status = document.getElementById("pipelineHistoricalLockedModelStatus");
+  if (!select || !button || !details || !status) return;
+  try {
+    const response = await apiFetch("/api/pipeline/locked-model-history", {cache: "no-store"});
+    const payload = await readJsonOrText(response);
+    if (!response.ok) throw new Error(payload.detail || JSON.stringify(payload));
+    const models = (payload.models || []).filter(item => item.task_id !== currentTaskId);
+    if (!models.length) {
+      select.innerHTML = `<option value="">没有其他可复用的历史锁定模型</option>`;
+      select.disabled = true;
+      button.disabled = true;
+      status.textContent = "只有完成过“锁定模型并运行测试集”的 CTRL 任务才会出现在这里。";
+      return;
+    }
+    select.innerHTML = models.map(item => {
+      const sampling = item.balance_training_one_to_one ? "1:1" : "全部窗口";
+      const date = String(item.modified_at || "").replace("T", " ");
+      const label = `${date} · ${item.analysis_mode} · ${item.locked_model} · ${sampling}`;
+      return `<option value="${escapeHtml(item.task_id)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    function syncHistoryDetails() {
+      const item = models.find(candidate => candidate.task_id === select.value);
+      if (!item) {
+        details.textContent = "";
+        return;
+      }
+      details.innerHTML = `
+        训练输入：${item.n_dlc_files ?? "—"} 个 DLC；全部有效窗 ${item.n_parameter_rows ?? "—"}；
+        classifier 窗 ${item.n_classifier_rows ?? item.n_parameter_rows ?? "—"}；特征 ${item.n_features ?? "—"}。<br>
+        固定预处理：${escapeHtml(item.feature_mode)}，bin=${item.bin_seconds ?? "—"}s，
+        pcutoff=${item.pcutoff ?? "—"}；已有测试集 ${item.n_saved_tests ?? 0} 个。`;
+    }
+    select.addEventListener("change", syncHistoryDetails);
+    button.addEventListener("click", () => {
+      const item = models.find(candidate => candidate.task_id === select.value);
+      if (!item) return;
+      status.textContent = `正在载入历史锁定模型 ${item.locked_model}…`;
+      window.location.href = item.open_url;
+    });
+    syncHistoryDetails();
+  } catch (error) {
+    status.textContent = `历史模型读取失败：${String(error)}`;
+    select.disabled = true;
+    button.disabled = true;
+  }
+}
+
+function wirePipelineTestForm(taskId) {
+  const form = document.getElementById("pipelineLockedTestForm");
+  if (!form) return;
+  setupAdditiveFileInput("pipelineLockedTestDlc");
+  const roleSelect = document.getElementById("pipelineLockedTestRole");
+  const stimulusSelect = document.getElementById("pipelineTestAnalysisMode");
+  const responseSelect = document.getElementById("pipelineTestResponseBehavior");
+  const sourceMode = stimulusSelect.dataset.sourceAnalysisMode || "stroking";
+  const musicTimingWrap = document.getElementById("pipelineTestMusicTiming");
+  const musicPreset = document.getElementById("pipelineTestMusicResponsePreset");
+  const musicCustomWrap = document.getElementById("pipelineTestMusicResponseCustomWrap");
+  function syncLockedTestStimulus() {
+    const holdout = roleSelect.value === "ctrl_holdout";
+    if (holdout) stimulusSelect.value = sourceMode;
+    stimulusSelect.disabled = holdout;
+    const testMode = stimulusSelect.value;
+    const isMusic = testMode === "music";
+    musicTimingWrap.hidden = !isMusic;
+    musicCustomWrap.hidden = !isMusic || musicPreset.value !== "custom";
+    if (isMusic) {
+      responseSelect.value = "music";
+      responseSelect.disabled = true;
+    } else {
+      if (!["pleasure", "stroking"].includes(responseSelect.value)) {
+        responseSelect.value = "pleasure";
+      }
+      responseSelect.disabled = holdout;
+      if (holdout) responseSelect.value = "pleasure";
+    }
+    document.getElementById("pipelineTestStimulusHint").textContent = isMusic
+      ? "Music：BORIS 每个视频提供 Behavior=music 的 onset 点；baseline 和分析时长使用下方设置。"
+      : "Stroking：BORIS 使用 baseline + pleasure，或选择整段 stroking 作为探索性响应窗。";
+  }
+  function syncLockedTestRole() {
+    const holdout = roleSelect.value === "ctrl_holdout";
+    document.getElementById("pipelineTestGroupNameLabel").textContent =
+      holdout ? "CTRL 留出测试集名称" : "实验组名称";
+    document.getElementById("pipelineTestBorisLabel").textContent =
+      holdout ? "CTRL 留出测试的 BORIS 标签文件（必需）" : "实验组 BORIS 标签文件（可选）";
+    const borisInput = document.getElementById("pipelineLockedTestBoris");
+    borisInput.required = holdout;
+    document.getElementById("pipelineUnlabeledTiming").hidden = holdout;
+    document.getElementById("pipelineTestBorisHint").textContent = holdout
+      ? "CTRL 留出测试需要真实 BORIS 标签，用于独立测试集 confusion matrix 与 ROC。"
+      : "有标签时照常输出 confusion matrix、ROC 和标签统计；不上传 BORIS 时，分析整段 DLC 视频并输出 CTRL vs 实验组全程 probability。";
+    document.getElementById("pipelineTestResponseLabel").textContent =
+      holdout ? "CTRL 响应时段标签（必须与训练定义一致）" : "实验组响应时段标签";
+    document.getElementById("pipelineTestDlcLabel").textContent =
+      holdout ? "CTRL 留出测试的 DLC 坐标 CSV（可多选）" : "实验组 DLC 坐标 CSV（可多选）";
+    const nameInput = document.getElementById("pipelineTestGroupName");
+    if (holdout && nameInput.value.startsWith("Experimental")) nameInput.value = "CTRL holdout";
+    if (!holdout && ["Independent CTRL", "CTRL holdout"].includes(nameInput.value)) nameInput.value = "Experimental";
+    syncLockedTestStimulus();
+  }
+  roleSelect.addEventListener("change", syncLockedTestRole);
+  stimulusSelect.addEventListener("change", syncLockedTestStimulus);
+  musicPreset.addEventListener("change", syncLockedTestStimulus);
+  syncLockedTestRole();
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const selectedModel = document.getElementById("pipelineLockedModel").value;
+    const testSetRole = roleSelect.value;
+    const testAnalysisMode = stimulusSelect.value;
+    const responseBehavior = document.getElementById("pipelineTestResponseBehavior").value;
+    const testBaselineSeconds = Number(document.getElementById("pipelineTestBaselineSeconds").value);
+    const testMusicResponseSeconds = musicPreset.value === "full"
+      ? 0
+      : Number(
+          musicPreset.value === "custom"
+            ? document.getElementById("pipelineTestMusicResponseSeconds").value
+            : musicPreset.value
+        );
+    const testGroupName = document.getElementById("pipelineTestGroupName").value.trim();
+    const boris = document.getElementById("pipelineLockedTestBoris").files[0];
+    const unlabeledBaselineSeconds = Number(document.getElementById("pipelineUnlabeledBaselineSeconds").value);
+    const unlabeledFps = Number(document.getElementById("pipelineUnlabeledFps").value);
+    const dlcFiles = getAdditiveFiles("pipelineLockedTestDlc");
+    const status = document.getElementById("pipelineLockedTestStatus");
+    const button = document.getElementById("pipelineLockedTestButton");
+    const testKind = testSetRole === "ctrl_holdout" ? "CTRL留出测试集" : "实验组";
+    if (!testGroupName) {
+      status.textContent = `请先填写${testKind}名称；该名称会用于所有新生成图的标题和图例。`;
+      return;
+    }
+    if (!responseBehavior) {
+      status.textContent = "请选择与 BORIS Behavior 列一致的响应标签。";
+      return;
+    }
+    if (
+      testAnalysisMode === "music"
+      && (
+        !Number.isFinite(testBaselineSeconds)
+        || testBaselineSeconds <= 0
+        || !Number.isFinite(testMusicResponseSeconds)
+        || testMusicResponseSeconds < 0
+      )
+    ) {
+      status.textContent = "Music 测试的 baseline 必须大于 0 秒；分析时长需为正数或选择完整时段。";
+      return;
+    }
+    if (!boris && testSetRole === "ctrl_holdout") {
+      status.textContent = "CTRL 留出测试集必须上传 BORIS 标签文件。";
+      return;
+    }
+    if (
+      !boris
+      && (
+        !Number.isFinite(unlabeledBaselineSeconds)
+        || unlabeledBaselineSeconds <= 0
+        || !Number.isFinite(unlabeledFps)
+        || unlabeledFps <= 0
+      )
+    ) {
+      status.textContent = "无标签模式的 baseline 秒数和视频 FPS 都必须大于 0。";
+      return;
+    }
+    if (!selectedModel || !responseBehavior || !dlcFiles.length) {
+      status.textContent = `请选择一个模型，并上传至少一个${testKind} DLC CSV；BORIS 对实验组是可选的。`;
+      return;
+    }
+    const inferenceMode = boris ? "有 BORIS 标签的独立测试" : "无标签全视频 probability 推断";
+    if (!window.confirm(`锁定 ${selectedModel} 作为正式测试模型并运行${inferenceMode}？锁定后不能根据${testKind}结果改选其他模型。`)) return;
+    const fd = new FormData();
+    fd.append("selected_model", selectedModel);
+    fd.append("response_behavior", responseBehavior);
+    fd.append("test_analysis_mode", testAnalysisMode);
+    fd.append("test_baseline_seconds", String(testBaselineSeconds || 30));
+    fd.append("test_music_response_seconds", String(testMusicResponseSeconds));
+    fd.append("test_set_role", testSetRole);
+    fd.append("test_group_name", testGroupName);
+    fd.append("unlabeled_baseline_seconds", String(unlabeledBaselineSeconds || 30));
+    fd.append("unlabeled_fps", String(unlabeledFps || 30));
+    if (boris) fd.append("test_boris_file", boris);
+    dlcFiles.forEach(file => fd.append("test_dlc_files", file));
+    button.disabled = true;
+    status.textContent = `正在锁定 ${selectedModel} 并运行${inferenceMode}…`;
+    try {
+      const response = await apiFetch(`/api/pipeline/${taskId}/apply-test`, {method: "POST", body: fd});
+      const payload = await readJsonOrText(response);
+      if (!response.ok) throw new Error(payload.detail || JSON.stringify(payload));
+      clearAdditiveFiles("pipelineLockedTestDlc");
+      await pollTask(taskId, status);
+    } catch (error) {
+      status.textContent = String(error);
+      button.disabled = false;
+    }
+  });
+}
+
+function wireTestComparisonForm(taskId) {
+  const form = document.getElementById("pipelineTestComparisonForm");
+  if (!form) return;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const referenceId = document.getElementById("pipelineReferenceTestRun").value;
+    const comparisonId = document.getElementById("pipelineComparisonTestRun").value;
+    const status = document.getElementById("pipelineTestComparisonStatus");
+    const button = document.getElementById("pipelineTestComparisonButton");
+    if (!referenceId || !comparisonId || referenceId === comparisonId) {
+      status.textContent = "请选择两个不同的测试集。";
+      return;
+    }
+    const fd = new FormData();
+    fd.append("reference_test_run_id", referenceId);
+    fd.append("comparison_test_run_id", comparisonId);
+    button.disabled = true;
+    status.textContent = "正在读取两个测试集的冻结模型预测并进行组间比较…";
+    try {
+      const response = await apiFetch(`/api/pipeline/${taskId}/compare-tests`, {
+        method: "POST",
+        body: fd,
+      });
+      const payload = await readJsonOrText(response);
+      if (!response.ok) throw new Error(payload.detail || JSON.stringify(payload));
+      await pollTask(taskId, status);
+    } catch (error) {
+      status.textContent = String(error);
+      button.disabled = false;
+    }
+  });
+}
+
+function wireCtrlRetrainButton(taskId) {
+  const button = document.getElementById("pipelineRetrainCtrlButton");
+  const status = document.getElementById("pipelineRetrainCtrlStatus");
+  if (!button || !status) return;
+  button.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      "将使用当前任务已保存的 CTRL 原始文件和训练参数，重新运行预处理、全部分类模型、permutation 和 UMAP。旧结果会保留，实验组结果不会复制到新任务。是否继续？"
+    );
+    if (!confirmed) return;
+    button.disabled = true;
+    status.textContent = "正在创建新的 CTRL 全训练任务…";
+    try {
+      const response = await apiFetch(`/api/pipeline/${taskId}/retrain`, {method: "POST"});
+      const payload = await readJsonOrText(response);
+      if (!response.ok) throw new Error(payload.detail || JSON.stringify(payload));
+      localStorage.setItem("faciallab-last-pipeline-task", payload.task_id);
+      await pollTask(payload.task_id, status);
+    } catch (error) {
+      status.textContent = String(error);
+      button.disabled = false;
+    }
+  });
+}
+
+function renderTask(task, resultRootId = "results") {
+  const root = document.getElementById(resultRootId);
+  const progress = Math.max(0, Math.min(100, Number(task.progress || 0)));
+  const progressHtml = `
+    <div class="progress-wrap"><div class="progress-bar" style="width:${progress}%"></div></div>
+    <div class="progress-label">${progress.toFixed(0)}%</div>
+  `;
+  if (task.status === "failed") {
+    root.innerHTML = `<div class="error">${progressHtml}${task.error || task.message}</div>`;
+    return;
+  }
+  if (task.status !== "complete") {
+    root.innerHTML = `<div class="warn"><b>${task.status}</b><br>${task.message}${progressHtml}</div>`;
+    return;
+  }
+  const data = task.result || {};
+  let html = `<div class="ok"><b>${task.message}</b>${progressHtml}<br>Output folder: <code>${data.output_dir || ""}</code></div>`;
+  if (data.download_url) {
+    html += `<a class="download" href="${apiUrl(data.download_url)}">下载完整结果 ZIP</a>`;
+  }
+
+  if (task.kind === "cross_stimulus") {
+    const similarity = data.representation_similarity || {};
+    const decoding = data.cross_decoding || {};
+    const musicToStroking = decoding.music_to_stroking || {};
+    const strokingToMusic = decoding.stroking_to_music || {};
+    const counts = data.category_counts || {};
+    const rawFlow = data.raw_input_workflow || {};
+    const crossMusicWindow = rawFlow.music_response_seconds == null
+      ? "完整时段"
+      : `0–${rawFlow.music_response_seconds}s`;
+    html += `<div class="warn">${data.interpretation_guardrail || ""}</div>`;
+    html += `<div class="grid">
+      <div class="metric-card"><div>共同参数</div><div class="value">${data.n_features || 0}</div></div>
+      <div class="metric-card"><div>Music 小鼠/视频</div><div class="value">${data.n_music_mice || 0}/${data.n_music_videos || 0}</div></div>
+      <div class="metric-card"><div>Stroking 小鼠/视频</div><div class="value">${data.n_stroking_mice || 0}/${data.n_stroking_videos || 0}</div></div>
+      <div class="metric-card"><div>变化向量 Spearman r</div><div class="value">${fmt(similarity.spearman_r)}</div></div>
+      <div class="metric-card"><div>余弦相似度</div><div class="value">${fmt(similarity.cosine_similarity)}</div></div>
+      <div class="metric-card"><div>描述性同方向参数</div><div class="value">${data.n_same_direction_descriptive || 0}</div></div>
+      <div class="metric-card"><div>共享同方向参数</div><div class="value">${(counts.shared_same_direction || 0) + (counts.shared_direction_different_magnitude || 0)}</div></div>
+      <div class="metric-card"><div>刺激间不同</div><div class="value">${counts.different || 0}</div></div>
+      <div class="metric-card"><div>两组均可比较</div><div class="value">${data.n_comparable_features ?? data.n_features ?? 0}</div></div>
+      <div class="metric-card"><div>缺失而不可比较</div><div class="value">${data.n_not_comparable_features || counts.not_comparable || 0}</div></div>
+    </div>`;
+    if (Object.keys(rawFlow).length) {
+      html += `<div class="hint">
+        原始输入已自动预处理：Music ${rawFlow.music_dlc_files || 0}个DLC文件，
+        baseline ${rawFlow.music_baseline_seconds || 0}s，响应${crossMusicWindow}；
+        Stroking ${rawFlow.stroking_dlc_files || 0}个DLC文件；
+        两组统一使用${rawFlow.bin_seconds || 0}s时间窗、pcutoff ${rawFlow.pcutoff ?? "—"}和baseline correction。
+      </div>`;
+    }
+    html += `<h3>结论读取顺序</h3>
+      <div class="hint">
+        ① 散点位于同方向象限且两组各自 p&lt;0.05：共享变化；
+        ② between-stimulus p&lt;0.05：幅度或方向不同；
+        ③ 双向 cross-decoding 均高于机会水平：更支持跨刺激共同表型。
+        “不显著”不等于两者等效。本模块按你的要求不做 FDR。
+      </div>`;
+    if (data.category_plot) {
+      html += `<h3>参数分类数量总览</h3>`;
+      html += `<img src="data:image/png;base64,${data.category_plot}" alt="cross-stimulus feature category counts" />`;
+      html += `<div class="hint">左侧明确显示每一类的真实数量；右侧逐一列出有刺激间差异证据的参数。“not comparable”表示某一套DLC数据中该参数没有足够有效值，不会再被混入“不显著”。</div>`;
+    }
+    if (data.feature_plot) {
+      html += `<h3>Music 与 Stroking 标准化效应关系</h3>`;
+      html += `<img src="data:image/png;base64,${data.feature_plot}" alt="standardized cross-stimulus effect map" />`;
+      html += `<div class="hint">为避免角度、面积、长度等不同量纲把小数值指标全部挤在原点，图中两组效应统一除以该指标的 pooled SD；两组对同一指标使用同一个分母。原始 baseline-corrected 数值与 p 值完全不变并保存在统计表中。</div>`;
+    }
+    if (data.feature_detail_plot) {
+      html += `<h3>全部参数逐行明细</h3>`;
+      html += `<img src="data:image/png;base64,${data.feature_detail_plot}" alt="all cross-stimulus feature effect details" />`;
+      html += `<div class="hint">每个参数只占一行：蓝圆点为Music CTRL，红方块为Stroking CTRL，右侧同时标出分类和未校正p值。因此“different=12”会对应12条独立的参数行，不再重叠。</div>`;
+    }
+    if (decoding.plot) {
+      html += `<h3>双向跨刺激解码</h3>`;
+      html += `<img src="data:image/png;base64,${decoding.plot}" alt="bidirectional cross-stimulus decoding" />`;
+      html += tableFromRows([
+        {direction:"Music → Stroking", ...musicToStroking},
+        {direction:"Stroking → Music", ...strokingToMusic}
+      ], ["direction","balanced_accuracy","roc_auc","permutation_p","n_train_videos","n_test_videos"]);
+      html += `<div class="hint">${decoding.method || ""}</div>`;
+    }
+    if (data.pca_plot) {
+      html += `<h3>共同 PCA 坐标中的 baseline→response 方向</h3>`;
+      html += `<img src="data:image/png;base64,${data.pca_plot}" alt="pooled PCA facial state changes" />`;
+      html += `<div class="hint">PCA 仅用于展示共同坐标和变化方向，不作为显著性检验。</div>`;
+    }
+    html += `<h3>逐参数统计</h3>`;
+    html += `<div class="hint">${data.classification_note || ""}<br>${data.method_summary || ""}</div>`;
+    html += tableFromRows((data.feature_statistics || []).slice(0, 100), [
+      "feature","comparable","music_n","stroking_n","music_mean_delta","music_p_vs_zero",
+      "stroking_mean_delta","stroking_p_vs_zero","music_minus_stroking",
+      "between_stimulus_p","classification"
+    ]);
+    root.innerHTML = html;
+    enableResultFolding(root);
+    return;
+  }
+
+  if (task.kind === "pipeline") {
+    const flow = data.workflow || {};
+    const analysisMode = flow.analysis_mode || "stroking";
+    const responseLabel = flow.ctrl_response_behavior || (analysisMode === "music" ? "music" : "pleasure");
+    const musicResponseLabel = flow.music_response_seconds == null
+      ? "完整时段"
+      : `0–${flow.music_response_seconds}s`;
+    const lockedTestMusicPreset = flow.music_response_seconds == null
+      ? "full"
+      : (["60", "300"].includes(String(flow.music_response_seconds))
+          ? String(flow.music_response_seconds)
+          : "custom");
+    const lockedTestMusicCustomSeconds = flow.music_response_seconds || 120;
+    const clf = data.classifier || {};
+    const umap = data.umap || {};
+    html += `<div class="grid">
+      <div class="metric-card"><div>DLC 文件</div><div class="value">${flow.n_dlc_files || 0}</div></div>
+      <div class="metric-card"><div>有效时间窗</div><div class="value">${flow.n_parameter_rows || 0}</div></div>
+      <div class="metric-card"><div>Classifier 训练窗</div><div class="value">${flow.n_classifier_rows || flow.n_parameter_rows || 0}</div></div>
+      <div class="metric-card"><div>分析特征</div><div class="value">${flow.n_features || 0}</div></div>
+      <div class="metric-card"><div>DLC pcutoff</div><div class="value">${flow.pcutoff ?? 0.60}</div></div>
+      <div class="metric-card"><div>持续刺激模式</div><div class="value" style="font-size:18px">${analysisMode === "music" ? "Music" : "Stroking"}</div></div>
+      ${analysisMode === "music" ? `<div class="metric-card"><div>Music baseline</div><div class="value">${flow.baseline_seconds || 30}s</div></div>
+      <div class="metric-card"><div>Music 分析时段</div><div class="value" style="font-size:18px">${musicResponseLabel}</div></div>` : ""}
+      <div class="metric-card"><div>综合推荐模型</div><div class="value" style="font-size:18px">${clf.recommended_model || clf.best_model || "—"}</div></div>
+    </div>`;
+    html += `<div class="hint">Classifier 训练：${flow.balance_training_one_to_one ? "每个视频 baseline : response = 1 : 1；response 从完整时段等间隔抽取" : "使用全部 baseline/response 窗口"}。UMAP 与 probability 输出不受该抽样影响。</div>`;
+    html += `<div class="ok"><b>当前 CTRL 模型来源任务：${escapeHtml(task.task_id)}</b><br>
+      下方“A”部分是该任务训练时保存的 LOMO 结果，添加任何新测试集都不会改变；
+      “B”部分才是当前独立测试集经过冻结模型后得到的新结果。</div>`;
+    html += `<div class="model-block">
+      <h3>直接调用历史锁定 CTRL 模型</h3>
+      <div class="hint">载入历史任务保存的模型、特征顺序、baseline校正和CTRL样本外预测；不会重新训练。载入后可直接继续添加实验组、Music/Stroking跨刺激测试或比较多个测试集。</div>
+      <label>历史锁定模型</label>
+      <select id="pipelineHistoricalLockedModel"><option value="">正在读取…</option></select>
+      <div id="pipelineHistoricalLockedModelDetails" class="hint"></div>
+      <button id="pipelineHistoricalLockedModelButton" type="button">载入并继续添加测试集</button>
+      <div id="pipelineHistoricalLockedModelStatus" class="hint"></div>
+    </div>`;
+    html += `<div class="model-block">
+      <h3>刷新 CTRL 全部训练</h3>
+      <div class="hint">复用当前任务保存的 CTRL 输入文件和参数，从预处理开始重新运行全部模型、permutation 与 UMAP；旧结果保留，新任务不继承实验组结果。</div>
+      <button id="pipelineRetrainCtrlButton" type="button">刷新 CTRL 全部训练</button>
+      <div id="pipelineRetrainCtrlStatus" class="hint"></div>
+    </div>`;
+    html += `<h3>A. CTRL 训练的固定 LOMO 表现（不会随测试集改变）</h3>`;
+    html += tableFromRows(clf.summary || [], ["model","training_balanced_accuracy","balanced_accuracy_oof","balanced_accuracy_gap","training_roc_auc","roc_auc_oof","roc_auc_gap","overfitting_risk","permutation_p","permutation_n_evaluated","permutation_exact","n_folds"]);
+    const availableModelNames = Object.keys(clf.models || {});
+    if (availableModelNames.length) {
+      const recommendedModel = clf.recommended_model || clf.best_model;
+      const lockedModel = flow.locked_test_model || (data.test && data.test.selected_ctrl_model) || "";
+      const testModelNames = lockedModel ? [lockedModel] : availableModelNames;
+      const modelOptions = testModelNames.map(name => {
+        const risk = (((clf.models || {})[name] || {}).overfitting_diagnostic || {}).risk || "unknown";
+        return `<option value="${name}" ${name === recommendedModel ? "selected" : ""}>${name}（overfitting risk: ${risk}）${name === recommendedModel ? " · 推荐" : ""}</option>`;
+      }).join("");
+      html += `<div class="model-block">
+        <h3>锁定模型并添加独立测试集</h3>
+        <div class="warn">必须先根据训练CTRL的LOMO结果选择模型，再上传任何独立测试集。锁定后不能根据测试表现改选模型。</div>
+        <form id="pipelineLockedTestForm">
+          <label>正式测试模型</label>
+          <select id="pipelineLockedModel" ${lockedModel ? "disabled" : ""}>${modelOptions}</select>
+          <div class="hint">${lockedModel ? `已冻结为 ${lockedModel}；添加新测试集不会重新训练CTRL。` : "首次运行后将冻结该模型，后续测试集自动复用。"}</div>
+          <label>测试集类型</label>
+          <select id="pipelineLockedTestRole">
+            <option value="experimental" selected>实验组</option>
+            <option value="ctrl_holdout">CTRL 留出测试集</option>
+          </select>
+          <label id="pipelineTestGroupNameLabel">实验组名称</label>
+          <input id="pipelineTestGroupName" type="text" value="Experimental ${((data.test_history || []).length || (data.test ? 1 : 0)) + 1}" required />
+          <label id="pipelineTestBorisLabel">实验组 BORIS 标签文件（可选）</label>
+          <input id="pipelineLockedTestBoris" type="file" accept=".csv,.xlsx,.xls" />
+          <div id="pipelineTestBorisHint" class="hint">有标签时照常输出 confusion matrix、ROC 和标签统计；不上传 BORIS 时，分析整段 DLC 视频并只输出无标签 probability 时程结果。</div>
+          <div id="pipelineUnlabeledTiming" class="grid">
+            <div>
+              <label>无 BORIS：视频开头 baseline（秒）</label>
+              <input id="pipelineUnlabeledBaselineSeconds" type="number" min="1" step="1" value="30" />
+            </div>
+            <div>
+              <label>无 BORIS：视频帧率 FPS</label>
+              <input id="pipelineUnlabeledFps" type="number" min="0.1" step="0.1" value="30" />
+            </div>
+          </div>
+          <div class="warn">无标签模式中，前 N 秒仅用于每个视频的 baseline correction；其余时间不会被伪装成 pleasure/music 真值，因此不生成 confusion matrix 或标签显著性检验。</div>
+          <label>测试刺激类型</label>
+          <select id="pipelineTestAnalysisMode" data-source-analysis-mode="${analysisMode}">
+            <option value="stroking" ${analysisMode === "stroking" ? "selected" : ""}>Stroking</option>
+            <option value="music" ${analysisMode === "music" ? "selected" : ""}>Music</option>
+          </select>
+          <div id="pipelineTestStimulusHint" class="hint"></div>
+          <label id="pipelineTestResponseLabel">实验组响应时段标签</label>
+          <select id="pipelineTestResponseBehavior">
+            <option value="pleasure" ${analysisMode === "stroking" ? "selected" : ""}>pleasure</option>
+            <option value="stroking">stroking（探索性比较）</option>
+            <option value="music" ${analysisMode === "music" ? "selected" : ""}>music</option>
+          </select>
+          <div id="pipelineTestMusicTiming" class="grid" ${analysisMode === "music" ? "" : "hidden"}>
+            <div>
+              <label>Music onset 前 baseline（秒）</label>
+              <input id="pipelineTestBaselineSeconds" type="number" min="1" step="1" value="${analysisMode === "music" ? (flow.baseline_seconds || 30) : 30}" />
+            </div>
+            <div>
+              <label>Music onset 后分析时段</label>
+              <select id="pipelineTestMusicResponsePreset">
+                <option value="60" ${lockedTestMusicPreset === "60" ? "selected" : ""}>0–60 秒</option>
+                <option value="300" ${lockedTestMusicPreset === "300" ? "selected" : ""}>0–300 秒</option>
+                <option value="full" ${lockedTestMusicPreset === "full" ? "selected" : ""}>完整时段（到视频结束）</option>
+                <option value="custom" ${lockedTestMusicPreset === "custom" ? "selected" : ""}>自定义时长</option>
+              </select>
+              <div id="pipelineTestMusicResponseCustomWrap" ${lockedTestMusicPreset === "custom" ? "" : "hidden"}>
+                <input id="pipelineTestMusicResponseSeconds" type="number" min="1" step="1" value="${lockedTestMusicCustomSeconds}" />
+              </div>
+            </div>
+          </div>
+          <div class="warn">可以跨刺激测试：Stroking 训练模型可测试 Music，Music 训练模型也可测试 Stroking。模型与特征处理保持冻结；输出表示跨刺激相似性，不会把另一种刺激直接认定为 pleasure。</div>
+          <label id="pipelineTestDlcLabel">实验组 DLC 坐标 CSV（可多选）</label>
+          <input id="pipelineLockedTestDlc" type="file" accept=".csv" multiple required />
+          <button id="pipelineLockedTestButton" type="submit">锁定所选模型并运行测试集</button>
+        </form>
+        <div id="pipelineLockedTestStatus" class="hint"></div>
+      </div>`;
+    }
+    if (clf.performance_plot) {
+      html += `<img src="data:image/png;base64,${clf.performance_plot}" alt="模型表现比较" />`;
+    }
+    const classifierModels = clf.models || {};
+    Object.entries(classifierModels).forEach(([name, res]) => {
+      html += `<div class="model-block"><h3>A · ${name}：CTRL 训练 LOMO 结果</h3>`;
+      if (res.confusion_matrix_plot) {
+        html += `<h3>CTRL 训练 confusion matrix（LOMO 样本外预测，固定）</h3>`;
+        html += `<img src="data:image/png;base64,${res.confusion_matrix_plot}" alt="${name} confusion matrix" />`;
+      }
+      if (res.permutation_plot) {
+        html += `<h3>Permutation p 检验</h3>`;
+        html += `<img src="data:image/png;base64,${res.permutation_plot}" alt="${name} permutation test" />`;
+        const permInfo = res.permutation || {};
+        html += `<div class="hint">方法：${permInfo.method || "label permutation"}；实际评估 ${permInfo.n_evaluated ?? "—"} 次；${permInfo.exact ? "精确枚举" : "Monte-Carlo抽样"}。鼠级整段交换会把同一只鼠的全部 baseline/music 标签一起交换，保留连续时间块和时间自相关。Permutation只检验真实标签是否优于该零假设，不是过拟合检验。</div>`;
+      } else {
+        html += `<div class="hint">本次 permutation repeats 为 0，因此未生成 permutation 分布图。</div>`;
+      }
+      if (res.overfitting_diagnostic) {
+        const overfit = res.overfitting_diagnostic;
+        const overfitClass = overfit.risk === "high" ? "error" : (overfit.risk === "moderate" ? "warn" : "ok");
+        html += `<h3>过拟合与跨鼠泛化诊断</h3>`;
+        html += `<div class="${overfitClass}"><b>${overfit.assessment}</b><br>${overfit.reason}<br>${overfit.note}</div>`;
+        if (res.overfitting_plot) html += `<img src="data:image/png;base64,${res.overfitting_plot}" alt="${name} overfitting diagnostic" />`;
+      }
+      if (res.feature_sensitivity && res.feature_sensitivity.length) {
+        html += `<h3>LOMO feature sensitivity（推荐解释）</h3>`;
+        html += `<div class="hint">逐个打乱留出小鼠中的单一特征；数值表示样本外 balanced accuracy 的下降。它比训练集 importance 更能反映跨鼠泛化依赖。</div>`;
+        html += tableFromRows(res.feature_sensitivity.slice(0, 12), ["feature","sensitivity_mean","sensitivity_std","n_folds"]);
+        if (res.feature_sensitivity_plot) html += `<img src="data:image/png;base64,${res.feature_sensitivity_plot}" alt="${name} LOMO feature sensitivity" />`;
+      }
+      if (res.feature_importance && res.feature_importance.length) {
+        html += `<h3>模型内部 feature importance</h3>`;
+        html += tableFromRows(res.feature_importance.slice(0, 12), ["feature","importance","coefficient","direction"]);
+        if (res.feature_importance_plot) html += `<img src="data:image/png;base64,${res.feature_importance_plot}" alt="${name} feature importance" />`;
+      }
+      html += `</div>`;
+    });
+    if (umap.plot) {
+      html += `<h3>2D UMAP：全部时间窗状态</h3>`;
+      html += `<img src="data:image/png;base64,${umap.plot}" alt="UMAP 面部状态图" />`;
+      html += `<div class="hint">每个点代表一个真实时间窗；所有参数标准化后直接输入 UMAP。时间窗 ${umap.n_samples || 0} · 参数 ${umap.n_source_features || 0} · n_neighbors ${umap.n_neighbors || ""} · min_dist ${umap.min_dist ?? ""}</div>`;
+    }
+    if (umap.plot_3d) {
+      html += `<h3>3D UMAP：全部时间窗状态</h3>`;
+      html += `<img src="data:image/png;base64,${umap.plot_3d}" alt="3D UMAP 面部状态图" />`;
+    }
+    const musicTrajectory = umap.music_continuous_trajectory || {};
+    if (musicTrajectory.plot) {
+      html += `<h3>Music 连续时间 UMAP：每只鼠一条轨迹</h3>`;
+      html += `<img src="data:image/png;base64,${musicTrajectory.plot}" alt="每只鼠 baseline 到 music 的连续 UMAP 轨迹" />`;
+      html += `<div class="hint">每只鼠先在同一 CTRL UMAP 坐标中按视频进行时间归一化，再跨视频平均为一条轨迹。虚线是 onset 前 baseline，实线是 music；顶部时间轴显示 baseline 起点、music onset、music 50% 和终点。该图使用全部窗口，不受 classifier 1:1 抽样影响。</div>`;
+    } else if (analysisMode === "music" && musicTrajectory.reason) {
+      html += `<div class="warn">Music 连续时间 UMAP 未生成：${musicTrajectory.reason}</div>`;
+    }
+    if (umap.comparison_plot) {
+      html += `<h3>3D UMAP：单鼠与全部 CTRL 的共享坐标比较</h3>`;
+      html += `<img src="data:image/png;base64,${umap.comparison_plot}" alt="单鼠与全部 CTRL 的 2×2 共享 UMAP" />`;
+      html += `<div class="hint">这是一次在全部 CTRL Z-score 数据上共同拟合的 UMAP，不是把三张独立 UMAP 叠加。四个面板使用同一坐标模型和相同坐标范围：三个单鼠面板加一个全部 CTRL 面板。</div>`;
+    }
+    if (umap.combined_plot) {
+      html += `<h3>3D UMAP：三只鼠合并的时间散点</h3>`;
+      html += `<img src="data:image/png;base64,${umap.combined_plot}" alt="三只鼠合并的 3D 时间 UMAP 散点" />`;
+      html += `<div class="hint">UMAP 与 classifier 使用同一特征处理：${umap.input_feature_mode || "baseline_corrected"}（${umap.n_source_features || 0} 个特征）。蓝色圆点为 baseline，红色三角形为 ${responseLabel}；点越大表示时间越晚。</div>`;
+    }
+    if (umap.per_mouse_plot) {
+      html += `<h3>3D UMAP：每只小鼠分别显示</h3>`;
+      html += `<img src="data:image/png;base64,${umap.per_mouse_plot}" alt="每只小鼠分别显示的 3D UMAP" />`;
+      html += `<div class="hint">所有面板使用同一个 CTRL UMAP 坐标系和相同坐标范围，可直接比较不同小鼠。蓝色圆点为 baseline，红色三角形为 ${responseLabel}；点越大表示时间越晚。</div>`;
+    }
+    const testHistory = (data.test_history && data.test_history.length)
+      ? data.test_history
+      : (data.test ? [{
+          ...data.test,
+          test_group_name: data.test.test_group_name || "Experimental 1",
+          completed_at: data.test.completed_at || "previous run",
+          output_dir: data.test.output_dir || "legacy test output",
+        }] : []);
+    if (testHistory.length) {
+      const historyRows = testHistory.map(item => ({
+        type: item.test_set_role === "ctrl_holdout" ? "CTRL留出" : "实验组",
+        mode: item.labels_available === false ? "无标签全视频" : "BORIS标签",
+        group: item.test_group_name,
+        time: item.completed_at,
+        model: item.selected_ctrl_model,
+        response: item.experimental_response_behavior,
+        mice: item.n_mice,
+        videos: item.n_videos,
+        balanced_accuracy: (item.metrics || {}).balanced_accuracy,
+        roc_auc: (item.metrics || {}).roc_auc,
+        output_dir: item.output_dir,
+      }));
+      html += `<div class="model-block"><h3>已分析独立测试集历史（CTRL不重新训练）</h3>`;
+      html += tableFromRows(historyRows, ["type","mode","group","time","model","response","mice","videos","balanced_accuracy","roc_auc","output_dir"]);
+      html += `</div>`;
+    }
+    const comparisonCandidates = testHistory.filter(
+      item => item.test_run_id && item.labels_available !== false
+    );
+    if (comparisonCandidates.length >= 2) {
+      const referenceDefault = (
+        comparisonCandidates.find(item => item.test_set_role === "ctrl_holdout")
+        || comparisonCandidates[0]
+      ).test_run_id;
+      const comparisonDefault = (
+        [...comparisonCandidates].reverse().find(
+          item => item.test_run_id !== referenceDefault && item.test_set_role !== "ctrl_holdout"
+        )
+        || comparisonCandidates.find(item => item.test_run_id !== referenceDefault)
+      ).test_run_id;
+      const testOption = (item, selectedId) => {
+        const role = item.test_set_role === "ctrl_holdout" ? "CTRL留出" : "实验组";
+        const stimulus = item.test_analysis_mode ? ` · ${item.test_analysis_mode}` : "";
+        return `<option value="${item.test_run_id}" ${item.test_run_id === selectedId ? "selected" : ""}>${role} · ${item.test_group_name || item.test_run_id}${stimulus}</option>`;
+      };
+      html += `<div class="model-block">
+        <h3>比较两个独立测试集</h3>
+        <div class="hint">
+          推荐选择“CTRL留出测试集”为参考，实验组为比较对象。两边都使用同一个已经冻结的CTRL模型；
+          比较过程不会重新训练，也不会根据测试结果改选模型。
+        </div>
+        <form id="pipelineTestComparisonForm">
+          <div class="grid">
+            <div>
+              <label>参考测试集 A</label>
+              <select id="pipelineReferenceTestRun">
+                ${comparisonCandidates.map(item => testOption(item, referenceDefault)).join("")}
+              </select>
+            </div>
+            <div>
+              <label>比较测试集 B</label>
+              <select id="pipelineComparisonTestRun">
+                ${comparisonCandidates.map(item => testOption(item, comparisonDefault)).join("")}
+              </select>
+            </div>
+          </div>
+          <button id="pipelineTestComparisonButton" type="submit">运行测试集 A vs B 比较</button>
+        </form>
+        <div id="pipelineTestComparisonStatus" class="hint"></div>
+      </div>`;
+    }
+    if (data.test) {
+      const test = data.test;
+      const metrics = test.metrics || {};
+      const testResponseLabel = test.experimental_response_behavior || responseLabel;
+      const testAnalysisMode = test.test_analysis_mode || analysisMode;
+      const sourceAnalysisMode = test.source_analysis_mode || analysisMode;
+      const modelPositiveClass = test.model_positive_class || responseLabel;
+      const testSetRole = test.test_set_role || "experimental";
+      const labelsAvailable = test.labels_available !== false;
+      const testKind = testSetRole === "ctrl_holdout" ? "CTRL 留出测试集" : "实验组";
+      html += `<div class="model-block"><h3>B. ${testKind}：冻结 CTRL 模型的独立测试结果（不是重新训练）</h3>`;
+      html += `<div class="ok">已锁定模型：<b>${test.selected_ctrl_model || "—"}</b><br>模型选择发生在测试集分析之前；本次测试不会重新训练模型。</div>`;
+      if (testSetRole === "ctrl_holdout" && test.independence_check) {
+        const independence = test.independence_check;
+        if (independence.independence_unit === "video") {
+          html += `<div class="ok"><b>Trial 留出检查通过</b>：训练 ${independence.n_train_videos || 0} 个视频，测试 ${independence.n_test_videos || 0} 个视频，重复视频 0 个；允许 ${independence.n_overlapping_mice || 0} 只小鼠在两边提供不同 trial。该结果代表已知小鼠的新 trial，不代表新小鼠泛化。</div>`;
+        } else {
+          html += `<div class="ok"><b>小鼠独立性检查通过</b>：训练CTRL ${independence.n_train_mice || 0}只，独立测试CTRL ${independence.n_test_mice || 0}只，重叠小鼠 0只。</div>`;
+        }
+      }
+      html += labelsAvailable
+        ? `<div class="warn">${testKind}响应标签：<b>${test.experimental_response_behavior || "pleasure"}</b><br>${test.interpretation_note || ""}</div>`
+        : `<div class="warn"><b>无标签全视频推断</b><br>${test.interpretation_note || ""}</div>`;
+      if (labelsAvailable && test.cross_stimulus) {
+        html += `<div class="ok"><b>跨刺激冻结测试：</b>${sourceAnalysisMode} 训练（模型阳性类：${modelPositiveClass}）→ ${testAnalysisMode} 测试（BORIS阳性窗：${testResponseLabel}）。</div>`;
+      }
+      html += `<div class="grid">
+        <div class="metric-card"><div>测试窗口</div><div class="value">${test.n_windows || 0}</div></div>
+        <div class="metric-card"><div>测试小鼠</div><div class="value">${test.n_mice || 0}</div></div>
+        ${labelsAvailable ? `<div class="metric-card"><div>Balanced accuracy</div><div class="value">${fmt(metrics.balanced_accuracy)}</div></div>` : ""}
+        ${labelsAvailable ? `<div class="metric-card"><div>ROC-AUC</div><div class="value">${fmt(metrics.roc_auc)}</div></div>` : ""}
+      </div>`;
+      const sensitivityKey = `sensitivity_${testResponseLabel}`;
+      if (labelsAvailable) {
+        html += tableFromRows([metrics], ["accuracy","balanced_accuracy","f1",sensitivityKey,"specificity_baseline","roc_auc"]);
+      }
+      if (test.probability_summary && test.probability_summary.plot) {
+        const probabilitySummary = test.probability_summary;
+        html += `<h3>Probability 综合图：时间曲线、Δ probability 与 normalized AUC</h3>`;
+        html += `<img src="data:image/png;base64,${probabilitySummary.plot}" alt="CTRL and independent test probability response summary" />`;
+        html += `<div class="hint">每个点代表一个${probabilitySummary.inference_unit === "mouse" ? "小鼠" : "视频"}；横线为均值，误差线为 SEM。组间 p 值来自双侧 ${probabilitySummary.inference_unit || "video"}-label permutation，未进行多重比较校正。</div>`;
+      }
+      if (test.probability_plot && !(test.probability_summary && test.probability_summary.plot)) {
+        html += `<h3>${labelsAvailable ? `训练 CTRL 与${testKind} baseline-corrected probability 时间曲线` : `CTRL 与 ${escapeHtml(test.test_group_name || "实验组")} 的全视频 probability 时程图`}</h3>`;
+        html += `<img src="data:image/png;base64,${test.probability_plot}" alt="CTRL 与独立测试集 probability 时间曲线" />`;
+        html += `<div class="hint">${test.probability_curve_method || `训练CTRL使用LOMO样本外概率；${testKind}使用锁定模型概率。`}</div>`;
+        if (!labelsAvailable && test.full_video_probability) {
+          const stimulusMarkers = test.full_video_probability.ctrl_stimulus_markers || {};
+          html += `<div class="hint">每个视频先独立归一化为 0（视频开始）到 1（视频结束），再按视频等权平均。曲线为原始模型 probability 的视频均值 ± SEM。${stimulusMarkers.available ? `黄色区域及黑色标线来自 CTRL 原始 BORIS 中的 ${stimulusMarkers.stimulus_behavior} 开始/结束（${stimulusMarkers.n_ctrl_videos_with_markers || 0} 个视频的归一化时间中位数）。` : "CTRL BORIS 中没有找到可用的刺激开始/结束标签，因此未画刺激标线。"}实验组未上传标签时不伪造刺激时间点。</div>`;
+        }
+      }
+      if (test.probability_permutation && test.probability_permutation.plot) {
+        const perm = test.probability_permutation;
+        html += `<h3>Probability permutation：训练 CTRL − ${testKind}</h3>`;
+        html += `<img src="data:image/png;base64,${perm.plot}" alt="CTRL minus independent test probability permutation" />`;
+        html += tableFromRows([perm], ["observed_ctrl_minus_experimental","p_value_two_sided","n_ctrl_mice","n_experimental_mice","n_permutations","method"]);
+      }
+      if (test.confusion_matrix_plot) {
+        html += `<h3>${escapeHtml(test.test_group_name || testKind)} 测试 confusion matrix（不会反馈到模型）</h3>`;
+        html += `<img src="data:image/png;base64,${test.confusion_matrix_plot}" alt="测试集 confusion matrix" />`;
+      }
+      if (test.reference_umap && test.reference_umap.plot) {
+        html += `<h3>测试集投影到 CTRL 参考 UMAP</h3>`;
+        html += `<img src="data:image/png;base64,${test.reference_umap.plot}" alt="CTRL 参考 UMAP 与测试集投影" />`;
+        html += `<div class="hint">UMAP 只在 CTRL 上拟合；测试集使用冻结的填补、标准化、PCA 和 UMAP transform。</div>`;
+      }
+      if (test.reference_umap && test.reference_umap.test_temporal_plot) {
+        html += `<h3>测试集分段时间 UMAP（CTRL 坐标系）</h3>`;
+        html += `<img src="data:image/png;base64,${test.reference_umap.test_temporal_plot}" alt="测试集分段时间 UMAP" />`;
+      }
+      if (labelsAvailable && test.reference_umap && test.reference_umap.event_locked_full_stroking && test.reference_umap.event_locked_full_stroking.plot) {
+        const eventUmap = test.reference_umap.event_locked_full_stroking;
+        html += `<h3>持续刺激连续时间轴 UMAP（初始与分离观察视角）</h3>`;
+        html += `<img src="data:image/png;base64,${eventUmap.separation_view_plot || eventUmap.plot}" alt="Continuous stroking UMAP with sucrose-style timeline" />`;
+        const testMusicWindow = test.test_music_response_seconds == null
+          ? "完整时段"
+          : `0–${test.test_music_response_seconds}s`;
+        html += `<div class="hint">CTRL轨迹来自 ${sourceAnalysisMode}，测试轨迹来自 ${testAnalysisMode}；两组分别按自己的刺激 onset 对齐，再投影到同一个冻结 CTRL UMAP 空间。测试时间轴：${testAnalysisMode === "music" ? `music 前 ${test.test_baseline_seconds || 30} 秒 baseline，onset 后 ${testMusicWindow}` : "stroking 前 5 秒 baseline 到完整 stroking"}。虚线为 baseline，实线为持续刺激。</div>`;
+      } else if (labelsAvailable && test.reference_umap && test.reference_umap.event_locked_full_stroking && test.reference_umap.event_locked_full_stroking.reason) {
+        html += `<h3>连续 ${testAnalysisMode} UMAP 未生成</h3>`;
+        html += `<div class="warn">本次未生成原因：${test.reference_umap.event_locked_full_stroking.reason}</div>`;
+      } else if (test.reference_umap && test.reference_umap.group_mean_baseline_aligned && test.reference_umap.group_mean_baseline_aligned.plot) {
+        const groupUmap = test.reference_umap.group_mean_baseline_aligned;
+        html += `<h3>Baseline 对齐的 CTRL 与实验组平均 UMAP 轨迹</h3>`;
+        html += `<img src="data:image/png;base64,${groupUmap.plot}" alt="Baseline aligned CTRL and experimental mean UMAP trajectories" />`;
+        html += `<div class="hint">UMAP仅在CTRL上拟合，实验组投影到冻结的CTRL空间。每个视频先减去自身baseline中心，但保留baseline时段的时间变化：虚线和菱形为baseline，实线和圆点为${testResponseLabel}；两种时段分别插值，再按片段→视频→小鼠→组平均。该轨迹用于探索性可视化，正式组间检验以probability permutation为准。</div>`;
+      }
+      if (test.feature_auc_statistics) {
+        const auc = test.feature_auc_statistics;
+        html += `<h3>每个面部指标相对 baseline 的 AUC 统计（${testKind}：${auc.response_behavior || "pleasure"}）</h3>`;
+        html += `<div class="ok">本次统计独立单位：<b>${auc.inference_unit === "mouse" ? "小鼠" : "视频"}</b></div>`;
+        html += `<div class="grid">
+          <div class="metric-card"><div>检验指标</div><div class="value">${auc.n_features || 0}</div></div>
+          <div class="metric-card"><div>显著 p&lt;0.05</div><div class="value">${auc.n_nominal_significant || 0}</div></div>
+        </div>`;
+        html += `<div class="ok"><b>显著性总结：</b>${auc.summary || ""}</div>`;
+        html += `<div class="hint">${auc.statistics_note || ""}</div>`;
+        if (auc.summary_plot) {
+          html += `<h3>组间效应汇总</h3><img src="data:image/png;base64,${auc.summary_plot}" alt="feature AUC effect summary" />`;
+        }
+        if (auc.all_features_plot) {
+          html += `<h3>全部指标的 video-level 分布</h3><img src="data:image/png;base64,${auc.all_features_plot}" alt="all feature video-level AUC statistics" />`;
+        }
+        html += tableFromRows((auc.statistics || []).slice(0, 50), ["feature","inference_unit","ctrl_primary_mean","experimental_primary_mean","ctrl_minus_experimental","permutation_p","significance","n_ctrl_mice","n_experimental_mice","n_ctrl_videos","n_experimental_videos"]);
+      }
+      html += `</div>`;
+    }
+    if (data.test_comparison) {
+      const comparison = data.test_comparison;
+      const probabilitySummary = comparison.probability_summary || {};
+      const permutation = comparison.probability_permutation || {};
+      const featureComparison = comparison.feature_auc_statistics || {};
+      html += `<div class="model-block">
+        <h3>测试集间比较：${comparison.reference_name} vs ${comparison.comparison_name}</h3>
+        <div class="ok">
+          两个测试集均使用冻结模型：<b>${comparison.selected_ctrl_model || "—"}</b>；
+          统计独立单位：<b>${comparison.inference_unit === "mouse" ? "小鼠" : "视频"}</b>。
+        </div>`;
+      if (comparison.role_warning) {
+        html += `<div class="warn">${comparison.role_warning}</div>`;
+      }
+      html += tableFromRows(comparison.metrics || [], [
+        "test_set","test_set_role","response_behavior","n_mice","n_videos",
+        "accuracy","balanced_accuracy","f1","roc_auc"
+      ]);
+      if (probabilitySummary.plot) {
+        html += `<h3>两个测试集的probability时间曲线、Δ probability和normalized AUC</h3>`;
+        html += `<img src="data:image/png;base64,${probabilitySummary.plot}" alt="independent test-set probability comparison" />`;
+        html += `<div class="hint">每个点代表一个${comparison.inference_unit === "mouse" ? "小鼠" : "视频"}；两侧均为冻结模型预测。p值来自测试集标签置换，不使用训练CTRL窗口。</div>`;
+      } else if (comparison.probability_plot) {
+        html += `<h3>两个测试集的probability时间曲线</h3>`;
+        html += `<img src="data:image/png;base64,${comparison.probability_plot}" alt="independent test-set probability timecourse" />`;
+      }
+      if (permutation.plot) {
+        html += `<h3>测试集间 probability permutation</h3>`;
+        html += `<img src="data:image/png;base64,${permutation.plot}" alt="independent test probability permutation" />`;
+        html += tableFromRows([permutation], [
+          "reference_name","comparison_name","observed_ctrl_minus_experimental",
+          "p_value_two_sided","n_ctrl_mice","n_experimental_mice","n_permutations","method"
+        ]);
+      }
+      if (comparison.confusion_matrix_plot) {
+        html += `<h3>两个测试集的confusion matrix并排比较</h3>`;
+        html += `<img src="data:image/png;base64,${comparison.confusion_matrix_plot}" alt="independent test confusion matrix comparison" />`;
+      }
+      const testUmap = comparison.umap_comparison || {};
+      if (testUmap.plot) {
+        html += `<h3>两个测试集在同一冻结CTRL UMAP中的分布</h3>`;
+        html += `<img src="data:image/png;base64,${testUmap.plot}" alt="two independent tests in the same frozen CTRL UMAP" />`;
+        html += `<div class="hint">${testUmap.method || "UMAP仅在训练CTRL中拟合；两个测试集只做transform，不重新拟合。"}</div>`;
+      } else if (testUmap.reason) {
+        html += `<div class="warn">测试集间UMAP未生成：${testUmap.reason}</div>`;
+      }
+      if (featureComparison.summary_plot) {
+        html += `<h3>逐指标baseline-relative AUC：测试集A − 测试集B</h3>`;
+        html += `<img src="data:image/png;base64,${featureComparison.summary_plot}" alt="test-set feature AUC effect comparison" />`;
+        html += `<div class="ok"><b>显著性总结：</b>${featureComparison.summary || ""}</div>`;
+        html += `<div class="hint">${featureComparison.statistics_note || ""}</div>`;
+      }
+      if (featureComparison.all_features_plot) {
+        html += `<h3>全部指标的测试集间分布</h3>`;
+        html += `<img src="data:image/png;base64,${featureComparison.all_features_plot}" alt="all feature test-set comparison" />`;
+      }
+      html += `<div class="hint">${comparison.method_note || ""}</div>`;
+      html += `</div>`;
+    }
+    if ((data.test_comparison_history || []).length) {
+      html += `<div class="model-block"><h3>测试集间比较历史</h3>`;
+      html += tableFromRows(data.test_comparison_history, [
+        "completed_at","reference_name","comparison_name","selected_ctrl_model",
+        "inference_unit","output_dir"
+      ]);
+      html += `</div>`;
+    }
+    if (clf.warnings && clf.warnings.length) {
+      html += `<div class="warn">${clf.warnings.join("<br>")}</div>`;
+    }
+    html += `<div class="ok">ZIP 中已按 01_preprocessing、02_classifier、03_umap 分目录保存参数表、交叉验证预测、模型文件、统计表和图片。</div>`;
+    root.innerHTML = html;
+    enableResultFolding(root);
+    wireHistoricalLockedModelForm(task.task_id);
+    wireCtrlRetrainButton(task.task_id);
+    wirePipelineTestForm(task.task_id);
+    wireTestComparisonForm(task.task_id);
+    return;
+  }
+
+  if (task.kind === "preprocess") {
+    html += `<div class="grid">
+      <div class="metric-card"><div>Rows</div><div class="value">${data.n_rows}</div></div>
+      <div class="metric-card"><div>Parameter columns</div><div class="value">${data.n_parameter_columns}</div></div>
+      <div class="metric-card"><div>Window</div><div class="value">${data.bin_seconds || ""}s</div></div>
+      <div class="metric-card"><div>DLC pcutoff</div><div class="value">${data.pcutoff ?? 0.60}</div></div>
+    </div>`;
+    html += `<h3>Parameter CSV</h3><code>${data.parameter_csv}</code>`;
+    html += `<div class="hint">Bodypart-level pcutoff QC: <code>${data.pcutoff_qc_csv || ""}</code></div>`;
+    html += `<div class="hint">Download the ZIP or use the generated parameter CSV for classifier analysis.</div>`;
+    root.innerHTML = html;
+    enableResultFolding(root);
+    return;
+  }
+
+  if (task.kind === "apply_model") {
+    html += `<div class="grid">
+      <div class="metric-card"><div>Windows predicted</div><div class="value">${data.n_windows}</div></div>
+      <div class="metric-card"><div>Videos</div><div class="value">${data.n_videos}</div></div>
+      <div class="metric-card"><div>Mice</div><div class="value">${data.n_mice}</div></div>
+      <div class="metric-card"><div>Features used</div><div class="value">${(data.feature_cols || []).length}</div></div>
+    </div>`;
+    if (data.reference_mode) {
+      html += `<div class="hint">Reference mode: <code>${data.reference_mode}</code></div>`;
+    }
+    html += `<p>${data.conclusion || ""}</p>`;
+    if (data.warnings && data.warnings.length) {
+      html += `<div class="warn">${data.warnings.join("<br>")}</div>`;
+    }
+    if (data.group_counts && data.group_counts.length) {
+      html += `<h3>Groups found in prediction table</h3>`;
+      const groupCols = Object.keys(data.group_counts[0] || {});
+      html += tableFromRows(data.group_counts, groupCols);
+    }
+    html += `<h3>Output files</h3>
+      <div class="hint">Window predictions: <code>${data.prediction_csv || ""}</code></div>
+      <div class="hint">Video summary: <code>${data.video_summary_csv || ""}</code></div>
+      <div class="hint">Mouse summary: <code>${data.mouse_summary_csv || ""}</code></div>
+      <div class="hint">Group statistics: <code>${data.statistics_csv || ""}</code></div>`;
+    html += `<h3>Group comparison statistics</h3>`;
+    html += tableFromRows(data.statistics || [], [
+      "metric",
+      "reference_mean",
+      "reference_sem",
+      "experimental_mean",
+      "experimental_sem",
+      "difference_reference_minus_experimental",
+      "welch_p_value",
+      "permutation_p_value",
+      "n_reference_videos",
+      "n_experimental_videos"
+    ]);
+    if (data.plots && data.plots.timecourse_plot) {
+      html += `<h3>Probability timecourse</h3>`;
+      html += `<img src="data:image/png;base64,${data.plots.timecourse_plot}" alt="probability timecourse" />`;
+    }
+    const plotLabels = [
+      ["delta_probability", "Delta probability"],
+      ["AUC_corrected", "AUC corrected"],
+      ["AUC_corrected_normalized", "AUC corrected normalized"],
+      ["fraction_positive_like_windows", "Fraction positive-like windows"]
+    ];
+    plotLabels.forEach(([key, label]) => {
+      const scatter = data.plots ? data.plots[`${key}_scatter_plot`] : "";
+      const perm = data.plots ? data.plots[`${key}_permutation_plot`] : "";
+      if (scatter) {
+        html += `<h3>${label}</h3>`;
+        html += `<img src="data:image/png;base64,${scatter}" alt="${label}" />`;
+      }
+      if (perm) {
+        html += `<img src="data:image/png;base64,${perm}" alt="${label} permutation" />`;
+      }
+    });
+    root.innerHTML = html;
+    enableResultFolding(root);
+    return;
+  }
+
+  if (data.dataset) {
+    html += `<div class="grid">
+      <div class="metric-card"><div>Samples</div><div class="value">${data.dataset.n_samples}</div></div>
+      <div class="metric-card"><div>Features used</div><div class="value">${data.dataset.n_features}</div></div>
+      <div class="metric-card"><div>CV mode</div><div class="value" style="font-size:18px">${data.dataset.cv_mode}</div></div>
+      <div class="metric-card"><div>Recommended model</div><div class="value" style="font-size:18px">${data.recommended_model || data.best_model}</div></div>
+    </div>`;
+    html += `<h3>Model performance summary</h3>`;
+    html += tableFromRows(data.summary || [], ["model","training_balanced_accuracy","balanced_accuracy_oof","balanced_accuracy_gap","training_roc_auc","roc_auc_oof","roc_auc_gap","overfitting_risk","permutation_p","permutation_n_evaluated","permutation_exact","n_folds"]);
+    if (data.performance_plot) {
+      html += `<img src="data:image/png;base64,${data.performance_plot}" alt="performance plot" />`;
+    }
+    html += `<h3>Feature list used</h3><div class="hint">${(data.feature_cols || []).map(x => `<code>${x}</code>`).join(" ")}</div>`;
+    Object.entries(data.models || {}).forEach(([name, res]) => {
+      html += `<div class="model-block"><h3>${name}</h3>`;
+      html += `<p>${res.conclusion}</p>`;
+      html += tableFromRows([res.overall], ["accuracy","balanced_accuracy","precision","recall","f1","roc_auc"]);
+      if (res.confusion_matrix_plot) {
+        html += `<img src="data:image/png;base64,${res.confusion_matrix_plot}" alt="${name} confusion matrix" />`;
+      }
+      if (res.permutation_plot) {
+        html += `<h3>Permutation shuffle test</h3>`;
+        html += `<img src="data:image/png;base64,${res.permutation_plot}" alt="${name} permutation shuffle test" />`;
+        const permInfo = res.permutation || {};
+        html += `<div class="hint">${permInfo.method || "label permutation"}；实际评估 ${permInfo.n_evaluated ?? "—"} 次。鼠级整段交换保留连续时间块；Permutation检验标签可分离性，不用于判断过拟合。</div>`;
+      }
+      if (res.overfitting_diagnostic) {
+        const overfit = res.overfitting_diagnostic;
+        const overfitClass = overfit.risk === "high" ? "error" : (overfit.risk === "moderate" ? "warn" : "ok");
+        html += `<h3>Overfitting / cross-mouse generalization</h3>`;
+        html += `<div class="${overfitClass}"><b>${overfit.assessment}</b><br>${overfit.reason}<br>${overfit.note}</div>`;
+        if (res.overfitting_plot) html += `<img src="data:image/png;base64,${res.overfitting_plot}" alt="${name} overfitting diagnostic" />`;
+      }
+      if (res.feature_importance && res.feature_importance.length) {
+        html += `<h3>Feature importance / sensitivity</h3>`;
+        html += tableFromRows(res.feature_importance.slice(0, 12), ["feature","importance","coefficient","direction"]);
+        if (res.feature_importance_plot) {
+          html += `<img src="data:image/png;base64,${res.feature_importance_plot}" alt="${name} feature importance" />`;
+        }
+      }
+      if (res.feature_sensitivity && res.feature_sensitivity.length) {
+        html += `<h3>LOMO feature sensitivity</h3>`;
+        html += tableFromRows(res.feature_sensitivity.slice(0, 12), ["feature","sensitivity_mean","sensitivity_std","n_folds"]);
+        if (res.feature_sensitivity_plot) html += `<img src="data:image/png;base64,${res.feature_sensitivity_plot}" alt="${name} LOMO feature sensitivity" />`;
+      }
+      if (res.report) {
+        html += `<details><summary>Classification report</summary><pre>${res.report}</pre></details>`;
+      }
+      html += `</div>`;
+    });
+  }
+  root.innerHTML = html;
+  enableResultFolding(root);
+}
+
+async function readJsonOrText(resp) {
+  const text = await resp.text();
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    return { detail: text || `HTTP ${resp.status}` };
+  }
+}
+
+document.getElementById("binPreset").addEventListener("change", () => {
+  const preset = document.getElementById("binPreset").value;
+  const custom = document.getElementById("binSeconds");
+  if (preset === "custom") {
+    custom.style.display = "block";
+  } else {
+    custom.style.display = "none";
+    custom.value = preset;
+  }
+});
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function pollTask(taskId, statusElement, resultRootId = "results") {
+  let consecutiveFailures = 0;
+  statusElement.textContent = `Task ${taskId} started. Waiting for progress...`;
+  while (true) {
+    try {
+      const resp = await apiFetch(`/api/tasks/${taskId}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const task = await resp.json();
+      consecutiveFailures = 0;
+      const progress = Math.max(0, Math.min(100, Number(task.progress || 0)));
+      statusElement.textContent = `Task ${taskId} | ${task.status}: ${task.message} (${progress.toFixed(0)}%)`;
+      renderTask(task, resultRootId);
+      if (task.status === "complete" || task.status === "failed") break;
+    } catch (err) {
+      consecutiveFailures += 1;
+      statusElement.textContent = `Task ${taskId} | reconnecting to server... (${consecutiveFailures}/60)`;
+      if (consecutiveFailures === 1) {
+        const root = document.getElementById(resultRootId);
+        root.innerHTML = `<div class="warn">
+          Browser lost contact with the local analysis server. The job may still be running.
+          This page will keep reconnecting automatically. Task id: <code>${taskId}</code>
+        </div>`;
+      }
+      if (consecutiveFailures >= 60) {
+        renderError(`Could not reconnect to the server for task ${taskId}. If the server is still running, refresh the page and check the configured output folder.`);
+        break;
+      }
+    }
+    await sleep(2000);
+  }
+}
+
+const pipelineAnalysisMode = document.getElementById("pipelineAnalysisMode");
+const pipelineMusicResponsePreset = document.getElementById("pipelineMusicResponsePreset");
+const pipelineInitialTestMode = document.getElementById("pipelineInitialTestMode");
+function syncMusicResponsePreset() {
+  document.getElementById("pipelineMusicResponseCustomWrap").hidden =
+    pipelineMusicResponsePreset.value !== "custom";
+}
+function syncPipelineAnalysisMode() {
+  const music = pipelineAnalysisMode.value === "music";
+  document.getElementById("pipelineMusicBaselineWrap").hidden = !music;
+  document.getElementById("pipelineModeHint").textContent = music
+    ? "Music 模式：BORIS 每个视频只需一个 Behavior=music 的 onset 点；baseline 时长和 onset 后分析时段均可设置，不使用 immobility。"
+    : "Stroking 模式：使用 BORIS 中已有的 baseline 与 pleasure/immobility 区间；连续 UMAP 使用 stroking 前 5 秒至完整 stroking。";
+  const binInput = document.getElementById("pipelineBinSeconds");
+  if (music && binInput.value === "2") binInput.value = "10";
+  if (!music && binInput.value === "10") binInput.value = "2";
+}
+function syncPipelineInitialTestMode() {
+  const enabled = pipelineInitialTestMode.value === "ctrl_holdout";
+  document.getElementById("pipelineInitialTestWrap").hidden = !enabled;
+}
+pipelineAnalysisMode.addEventListener("change", syncPipelineAnalysisMode);
+pipelineMusicResponsePreset.addEventListener("change", syncMusicResponsePreset);
+pipelineInitialTestMode.addEventListener("change", syncPipelineInitialTestMode);
+syncMusicResponsePreset();
+syncPipelineAnalysisMode();
+syncPipelineInitialTestMode();
+
+const crossMusicResponsePreset = document.getElementById("crossMusicResponsePreset");
+function syncCrossMusicResponsePreset() {
+  document.getElementById("crossMusicResponseCustomWrap").hidden =
+    crossMusicResponsePreset.value !== "custom";
+}
+crossMusicResponsePreset.addEventListener("change", syncCrossMusicResponsePreset);
+syncCrossMusicResponsePreset();
+
+document.getElementById("crossStimulusForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const musicBoris = document.getElementById("crossMusicBoris").files[0];
+  const musicDlc = getAdditiveFiles("crossMusicDlc");
+  const strokingBoris = document.getElementById("crossStrokingBoris").files[0];
+  const strokingDlc = getAdditiveFiles("crossStrokingDlc");
+  const status = document.getElementById("crossStimulusStatus");
+  const button = document.getElementById("crossStimulusButton");
+  const resultRoot = document.getElementById("crossStimulusResults");
+  if (!musicBoris || !musicDlc.length || !strokingBoris || !strokingDlc.length) {
+    resultRoot.innerHTML = `<div class="error">Music与Stroking都需要上传1个BORIS文件和至少1个DLC坐标CSV。</div>`;
+    return;
+  }
+  const musicBaselineSeconds = Number(document.getElementById("crossMusicBaselineSeconds").value);
+  if (!Number.isFinite(musicBaselineSeconds) || musicBaselineSeconds <= 0) {
+    resultRoot.innerHTML = `<div class="error">Music baseline时长必须大于0秒。</div>`;
+    return;
+  }
+  const responsePreset = crossMusicResponsePreset.value;
+  const musicResponseSeconds = responsePreset === "full"
+    ? 0
+    : Number(
+        responsePreset === "custom"
+          ? document.getElementById("crossMusicResponseSeconds").value
+          : responsePreset
+      );
+  if (
+    !Number.isFinite(musicResponseSeconds)
+    || musicResponseSeconds < 0
+    || (responsePreset !== "full" && musicResponseSeconds <= 0)
+  ) {
+    resultRoot.innerHTML = `<div class="error">Music响应时长必须大于0秒，或选择完整时段。</div>`;
+    return;
+  }
+  const binSeconds = Number(document.getElementById("crossBinSeconds").value);
+  const pcutoff = Number(document.getElementById("crossPcutoff").value);
+  if (!Number.isFinite(binSeconds) || binSeconds <= 0) {
+    resultRoot.innerHTML = `<div class="error">时间窗必须大于0秒。</div>`;
+    return;
+  }
+  if (!Number.isFinite(pcutoff) || pcutoff < 0 || pcutoff > 1) {
+    resultRoot.innerHTML = `<div class="error">DLC pcutoff必须在0到1之间。</div>`;
+    return;
+  }
+  const fd = new FormData();
+  fd.append("music_boris_file", musicBoris);
+  musicDlc.forEach(file => fd.append("music_dlc_files", file));
+  fd.append("stroking_boris_file", strokingBoris);
+  strokingDlc.forEach(file => fd.append("stroking_dlc_files", file));
+  fd.append("music_baseline_seconds", String(musicBaselineSeconds));
+  fd.append("music_response_seconds", String(musicResponseSeconds));
+  fd.append("feature_mode", "baseline_corrected");
+  fd.append("bin_seconds", String(binSeconds));
+  fd.append("pcutoff", String(pcutoff));
+  fd.append("inference_unit", document.getElementById("crossInferenceUnit").value || "mouse");
+  fd.append("n_permutations", document.getElementById("crossPermutations").value || "500");
+  button.disabled = true;
+  status.textContent = "正在上传两套BORIS与DLC原始数据并创建跨刺激比较任务…";
+  try {
+    const response = await apiFetch("/api/cross-stimulus", {method: "POST", body: fd});
+    const payload = await readJsonOrText(response);
+    if (!response.ok) throw new Error(payload.detail || JSON.stringify(payload));
+    localStorage.setItem("faciallab-last-cross-stimulus-task", payload.task_id);
+    await pollTask(payload.task_id, status, "crossStimulusResults");
+  } catch (error) {
+    resultRoot.innerHTML = `<div class="error">${String(error)}</div>`;
+    status.textContent = String(error);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById("pipelineForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const boris = document.getElementById("pipelineBorisFile").files[0];
+  const dlc = getAdditiveFiles("pipelineDlcFiles");
+  const initialTestMode = document.getElementById("pipelineInitialTestMode").value;
+  const testBoris = document.getElementById("pipelineTestBorisFile").files[0];
+  const testDlc = getAdditiveFiles("pipelineTestDlcFiles");
+  const initialTestGroupName = document.getElementById("pipelineInitialTestGroupName").value.trim();
+  const selectedModels = [...document.querySelectorAll('input[name="pipelineModels"]:checked')].map(x => x.value);
+  if (!boris || !dlc.length) {
+    renderError("请上传 1 个 BORIS 标签文件和至少 1 个 DLC 坐标 CSV。");
+    return;
+  }
+  if (!selectedModels.length) {
+    renderError("请至少选择一个分类模型。");
+    return;
+  }
+  if (initialTestMode === "ctrl_holdout" && (!testBoris || !testDlc.length)) {
+    renderError("CTRL 留出测试模式需要同时上传测试集 BORIS 文件和至少一个 DLC 坐标 CSV。");
+    return;
+  }
+  if (initialTestMode === "none" && (testBoris || testDlc.length)) {
+    renderError("已选择“不添加测试集”。如需使用这些测试文件，请把数据拆分方式改为“CTRL 留出测试”。");
+    return;
+  }
+  if (initialTestMode === "ctrl_holdout" && !initialTestGroupName) {
+    renderError("请填写 CTRL 留出测试集名称。");
+    return;
+  }
+  const pipelinePcutoff = Number(document.getElementById("pipelinePcutoff").value);
+  if (!Number.isFinite(pipelinePcutoff) || pipelinePcutoff < 0 || pipelinePcutoff > 1) {
+    renderError("DLC pcutoff must be between 0 and 1.");
+    return;
+  }
+  const baselineSeconds = Number(document.getElementById("pipelineBaselineSeconds").value);
+  if (pipelineAnalysisMode.value === "music" && (!Number.isFinite(baselineSeconds) || baselineSeconds <= 0)) {
+    renderError("Music baseline 时长必须大于 0 秒。");
+    return;
+  }
+  const musicResponsePreset = pipelineMusicResponsePreset.value;
+  const musicResponseSeconds = musicResponsePreset === "full"
+    ? 0
+    : Number(
+        musicResponsePreset === "custom"
+          ? document.getElementById("pipelineMusicResponseSeconds").value
+          : musicResponsePreset
+      );
+  if (
+    pipelineAnalysisMode.value === "music"
+    && (
+      !Number.isFinite(musicResponseSeconds)
+      || musicResponseSeconds < 0
+      || (musicResponsePreset !== "full" && musicResponseSeconds <= 0)
+    )
+  ) {
+    renderError("Music 分析时长必须大于 0 秒，或选择完整时段。");
+    return;
+  }
+  const btn = document.getElementById("pipelineBtn");
+  const status = document.getElementById("pipelineStatus");
+  const fd = new FormData();
+  fd.append("boris_file", boris);
+  dlc.forEach(file => fd.append("dlc_files", file));
+  if (initialTestMode === "ctrl_holdout" && testBoris) {
+    fd.append("test_boris_file", testBoris);
+    testDlc.forEach(file => fd.append("test_dlc_files", file));
+  }
+  fd.append("test_set_role", initialTestMode);
+  fd.append("test_group_name", initialTestGroupName || "CTRL holdout");
+  fd.append("analysis_mode", pipelineAnalysisMode.value || "stroking");
+  fd.append("baseline_seconds", String(baselineSeconds || 30));
+  fd.append("music_response_seconds", String(musicResponseSeconds));
+  fd.append("feature_mode", document.getElementById("pipelineFeatureMode").value);
+  fd.append("statistics_unit", document.getElementById("pipelineStatisticsUnit").value || "video");
+  fd.append("bin_seconds", document.getElementById("pipelineBinSeconds").value || "2");
+  fd.append("pcutoff", String(pipelinePcutoff));
+  fd.append("balance_training_one_to_one", document.getElementById("pipelineBalanceTraining").checked ? "true" : "false");
+  fd.append("models", JSON.stringify(selectedModels));
+  fd.append("n_permutations", document.getElementById("pipelinePermutations").value || "100");
+  fd.append("umap_n_neighbors", document.getElementById("pipelineNeighbors").value || "15");
+  fd.append("umap_min_dist", document.getElementById("pipelineMinDist").value || "0.1");
+  fd.append("umap_view_mode", document.getElementById("pipelineUmapView").value || "both");
+  btn.disabled = true;
+  status.textContent = "正在上传文件并创建分析任务…";
+  try {
+    const resp = await apiFetch("/api/pipeline", { method: "POST", body: fd });
+    const payload = await readJsonOrText(resp);
+    if (!resp.ok) throw new Error(payload.detail || JSON.stringify(payload));
+    localStorage.setItem("faciallab-last-pipeline-task", payload.task_id);
+    await pollTask(payload.task_id, status);
+  } catch (err) {
+    renderError(String(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("preprocessForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const boris = document.getElementById("borisFile").files[0];
+  const dlc = getAdditiveFiles("dlcFiles");
+  if (!boris || !dlc.length) {
+    renderError("Please upload one BORIS file and at least one DLC CSV file.");
+    return;
+  }
+  const btn = document.getElementById("preprocessBtn");
+  btn.disabled = true;
+  const fd = new FormData();
+  fd.append("boris_file", boris);
+  dlc.forEach(file => fd.append("dlc_files", file));
+  fd.append("feature_mode", document.getElementById("featureMode").value);
+  const binPreset = document.getElementById("binPreset").value;
+  const binSeconds = binPreset === "custom" ? document.getElementById("binSeconds").value : binPreset;
+  if (!Number.isFinite(Number(binSeconds)) || Number(binSeconds) <= 0) {
+    renderError("Window/bin length must be a positive number of seconds.");
+    btn.disabled = false;
+    return;
+  }
+  const preprocessPcutoff = Number(document.getElementById("preprocessPcutoff").value);
+  if (!Number.isFinite(preprocessPcutoff) || preprocessPcutoff < 0 || preprocessPcutoff > 1) {
+    renderError("DLC pcutoff must be between 0 and 1.");
+    btn.disabled = false;
+    return;
+  }
+  fd.append("bin_seconds", binSeconds);
+  fd.append("pcutoff", String(preprocessPcutoff));
+  const status = document.getElementById("preprocessStatus");
+  status.textContent = "Uploading and starting preprocessing...";
+  try {
+    const resp = await apiFetch("/api/preprocess", { method: "POST", body: fd });
+    const data = await readJsonOrText(resp);
+    if (!resp.ok) throw new Error(JSON.stringify(data));
+    status.textContent = `Task ${data.task_id} submitted. Preprocessing is running...`;
+    await pollTask(data.task_id, status);
+  } catch (err) {
+    renderError(String(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("classifierForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const file = document.getElementById("parameterCsv").files[0];
+  if (!file) {
+    renderError("Please upload a parameter CSV.");
+    return;
+  }
+  const selectedFeatures = [...document.getElementById("featureCols").selectedOptions].map(o => o.value);
+  const selectedModels = [...document.querySelectorAll('input[name="models"]:checked')].map(x => x.value);
+  const fd = new FormData();
+  fd.append("parameter_csv", file);
+  fd.append("label_col", document.getElementById("labelCol").value);
+  fd.append("positive_class", document.getElementById("positiveClass").value);
+  fd.append("group_col", document.getElementById("groupCol").value);
+  fd.append("feature_cols", JSON.stringify(selectedFeatures));
+  fd.append("models", JSON.stringify(selectedModels));
+  fd.append("n_permutations", document.getElementById("nPermutations").value || "100");
+  const btn = document.getElementById("classifierBtn");
+  btn.disabled = true;
+  const status = document.getElementById("classifierStatus");
+  status.textContent = "Uploading and starting classifier analysis...";
+  try {
+    const resp = await apiFetch("/api/classifier", { method: "POST", body: fd });
+    const data = await readJsonOrText(resp);
+    if (!resp.ok) throw new Error(JSON.stringify(data));
+    status.textContent = `Task ${data.task_id} submitted. Classifier analysis is running...`;
+    await pollTask(data.task_id, status);
+  } catch (err) {
+    renderError(String(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("applyModelForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const parameterCsv = document.getElementById("applyParameterCsv").files[0];
+  const referenceCsv = document.getElementById("applyReferenceCsv").files[0];
+  const referencePredictionCsv = document.getElementById("applyReferencePredictionCsv").files[0];
+  const trainedModel = document.getElementById("trainedModelFile").files[0];
+  const featureList = document.getElementById("featureListFile").files[0];
+  if (!parameterCsv || !trainedModel || !featureList) {
+    renderError("Please upload a parameter CSV, a trained .joblib model, and model_feature_list_used.csv.");
+    return;
+  }
+  const btn = document.getElementById("applyModelBtn");
+  btn.disabled = true;
+  const fd = new FormData();
+  fd.append("parameter_csv", parameterCsv);
+  if (referenceCsv) fd.append("reference_parameter_csv", referenceCsv);
+  if (referencePredictionCsv) fd.append("reference_prediction_csv", referencePredictionCsv);
+  fd.append("trained_model", trainedModel);
+  fd.append("feature_list_csv", featureList);
+  fd.append("reference_prediction_model", document.getElementById("applyReferencePredictionModel").value || "");
+  fd.append("video_col", document.getElementById("applyVideoCol").value || "video_id");
+  fd.append("mouse_col", document.getElementById("applyMouseCol").value || "mouse_id");
+  fd.append("group_col", document.getElementById("applyGroupCol").value || "group");
+  fd.append("default_group", document.getElementById("applyDefaultGroup").value || "experimental");
+  fd.append("stage_col", document.getElementById("applyStageCol").value || "behavior");
+  fd.append("baseline_value", document.getElementById("applyBaselineValue").value || "baseline");
+  fd.append("response_value", document.getElementById("applyResponseValue").value || "pleasure");
+  fd.append("time_col", document.getElementById("applyTimeCol").value || "bin_start_s");
+  fd.append("end_time_col", document.getElementById("applyEndTimeCol").value || "bin_stop_s");
+  fd.append("reference_group", document.getElementById("referenceGroup").value || "CTRL");
+  fd.append("experimental_group", document.getElementById("experimentalGroup").value || "Experimental");
+  fd.append("probability_threshold", document.getElementById("probabilityThreshold").value || "0.5");
+  fd.append("n_group_permutations", document.getElementById("nGroupPermutations").value || "1000");
+  const status = document.getElementById("applyModelStatus");
+  status.textContent = "Uploading and applying fixed model...";
+  try {
+    const resp = await apiFetch("/api/apply-model", { method: "POST", body: fd });
+    const data = await readJsonOrText(resp);
+    if (!resp.ok) throw new Error(JSON.stringify(data));
+    status.textContent = `Task ${data.task_id} submitted. Fixed-model prediction is running...`;
+    await pollTask(data.task_id, status);
+  } catch (err) {
+    renderError(String(err));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function checkAnalysisServer() {
+  try {
+    const response = await apiFetch("/health", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (window.location.protocol === "file:") {
+      window.location.replace(`${API_BASE}/?portable=1`);
+      return;
+    }
+  } catch (error) {
+    document.getElementById("results").innerHTML = `
+      <div class="error"><b>当前页面没有连接到分析服务器</b><br>
+      请回到解压后的最外层目录，双击唯一的 <code>START_DLC_FacialLab.cmd</code>，
+      等待浏览器自动打开 <code>http://127.0.0.1:8000</code>；模型分析不需要启动第二个 CMD。</div>
+      <button type="button" id="retryServerBtn" class="secondary">我已启动，重新连接</button>`;
+    document.getElementById("retryServerBtn").addEventListener("click", checkAnalysisServer);
+  }
+}
+
+async function restoreLastPipelineTask() {
+  const requestedTaskId = new URLSearchParams(window.location.search).get("task");
+  let taskId = requestedTaskId || localStorage.getItem("faciallab-last-pipeline-task");
+  try {
+    let response = taskId
+      ? await apiFetch(`/api/tasks/${taskId}`, { cache: "no-store" })
+      : await apiFetch("/api/pipeline/latest", { cache: "no-store" });
+    if (!response.ok && taskId) {
+      response = await apiFetch("/api/pipeline/latest", { cache: "no-store" });
+    }
+    if (!response.ok) return;
+    const task = await response.json();
+    if (task.kind !== "pipeline") return;
+    taskId = task.task_id;
+    localStorage.setItem("faciallab-last-pipeline-task", taskId);
+    const statusRoot = document.getElementById("pipelineStatus");
+    if (task.status === "queued" || task.status === "running") {
+      statusRoot.textContent = `${task.status}: ${task.message || "分析进行中"} (${Number(task.progress || 0).toFixed(1)}%)`;
+      pollTask(taskId, statusRoot);
+    } else if (task.result) {
+      taskId = task.task_id;
+      renderTask(task);
+      statusRoot.textContent = `已恢复CTRL任务 ${taskId}，可继续添加实验组。`;
+    } else if (task.status === "failed") {
+      renderError(task.error || task.message || "分析失败。");
+      statusRoot.textContent = `任务 ${taskId} 已失败。`;
+    }
+  } catch (_) {
+    // A missing historical task should not block a new analysis.
+  }
+}
+
+async function syncCrossStimulusBackendSupport() {
+  const button = document.getElementById("crossStimulusButton");
+  const status = document.getElementById("crossStimulusStatus");
+  try {
+    const response = await apiFetch("/openapi.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const schemaText = JSON.stringify(await response.json());
+    const supported = schemaText.includes('"music_boris_file"')
+      && schemaText.includes('"stroking_dlc_files"');
+    button.disabled = !supported;
+    if (!supported) {
+      status.textContent = "新BORIS+DLC入口已写入代码；当前后台仍在保护正在运行的任务，待服务器重启后自动启用。";
+    } else if (status.textContent.includes("待服务器重启")) {
+      status.textContent = "";
+    }
+  } catch (_) {
+    button.disabled = true;
+    status.textContent = "暂时无法确认跨刺激原始数据入口是否可用。";
+  }
+}
+
+async function initializePage() {
+  await checkAnalysisServer();
+  await syncCrossStimulusBackendSupport();
+  await restoreLastPipelineTask();
+}
+
+initializePage();
+</script>
+</body>
+</html>
