@@ -4,6 +4,7 @@
 
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com/)
+[![CI](https://github.com/andyhwangpro/DeepLabCut-FacialLab/actions/workflows/ci.yml/badge.svg)](https://github.com/andyhwangpro/DeepLabCut-FacialLab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 DLC FacialLab transforms 2D facial keypoint coordinates exported by [DeepLabCut](https://github.com/DeepLabCut/DeepLabCut) and behavioral annotations from [BORIS](https://www.boris.unito.it/) into normalized facial geometry features, mouse-level cross-validated state classifiers, frozen-model cross-group comparisons, and exploratory PCA/UMAP state-space trajectories.
@@ -53,8 +54,8 @@ flowchart LR
 ### Option A: Run Locally (Python 3.10–3.12)
 
 ```bash
-git clone https://github.com/<your-username>/DLC-FacialLab.git
-cd DLC-FacialLab
+git clone https://github.com/andyhwangpro/DeepLabCut-FacialLab.git
+cd DeepLabCut-FacialLab
 
 python -m pip install -r facial_classifier_web/requirements.txt
 python -m uvicorn facial_classifier_web.app:app --host 127.0.0.1 --port 8000
